@@ -1,0 +1,14 @@
+{
+  "name": "Caption studio",
+  "short_name": "Captions",
+  "description": "Add burned-in captions to a video and export it as MP4.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#131518",
+  "theme_color": "#131518",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

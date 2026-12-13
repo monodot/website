@@ -86,3 +86,10 @@ projects:
       allowance to a per-second rate. Built with Claude, completely private."
     url: /projects/data-rate-converter/
     link_text: Open the Data Rate Converter
+  - title: Caption Studio
+    section: Web Tools
+    description: "Add burned-in captions to a video and export it as an MP4. Works
+      on your phone and can be installed as an app (PWA). Built with Claude,
+      completely private."
+    url: /projects/caption-studio/
+    link_text: Open Caption Studio
