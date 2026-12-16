@@ -100,7 +100,8 @@ body.busy .controls,body.busy label[for=file]{pointer-events:none;opacity:.45}
 .panel>*{flex-shrink:0}
 .stack{display:flex;flex-direction:column;gap:8px}
 .row{display:flex;gap:8px;flex-wrap:wrap}
-.row .btn{flex:1}
+.row .btn{flex:1;padding-inline:8px}
+.imp{display:grid;gap:8px;border:1px solid var(--line);border-radius:6px;padding:10px}
 
 select,input[type=text],textarea{width:100%;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--ink);padding:7px 10px;font-size:14px}
 textarea{font-family:var(--f-mono);font-size:12px;resize:vertical;min-height:160px}
@@ -181,7 +182,7 @@ input[type=color]{width:44px;height:28px;border:1px solid var(--line);border-rad
 <div class="app">
   <header class="bar">
     <h1>Caption Studio</h1>
-    <span class="tagline">Burned-in captions for your montage. Your video never leaves this device.</span>
+    <span class="tagline">Add captions to a video. Your video never leaves this device.</span>
     <label class="btn primary" for="file">Choose video…</label>
     <input id="file" type="file" accept="video/*" hidden>
   </header>
@@ -190,7 +191,7 @@ input[type=color]{width:44px;height:28px;border:1px solid var(--line);border-rad
     <section class="stagecol" aria-label="Preview">
       <div class="stage">
         <canvas id="cv" width="1920" height="1080"></canvas>
-        <label for="file" id="empty" class="empty">Choose your montage to start</label>
+        <label for="file" id="empty" class="empty">Choose your video to start</label>
       </div>
       <div class="controls">
         <div class="transport">
@@ -215,9 +216,19 @@ input[type=color]{width:44px;height:28px;border:1px solid var(--line);border-rad
         <div class="stack">
           <button id="add" class="btn primary block">Add caption at playhead</button>
           <div class="row">
-            <button id="srt" class="btn">Copy as SRT</button>
+            <button id="srt" class="btn">Copy SRT</button>
+            <button id="paste" class="btn" aria-expanded="false" aria-controls="imp">Paste SRT</button>
             <button id="clear" class="btn danger">Clear all</button>
           </div>
+          <div id="imp" class="imp" hidden>
+            <textarea id="impbox" aria-label="SRT text to import" spellcheck="false" placeholder="1&#10;00:00:01,000 --&gt; 00:00:04,000&#10;Lisbon&#10;Day one"></textarea>
+            <p class="note">One block per caption: the times, then the caption, then an optional second line. Short times like 0:01.5 --&gt; 0:04 work too.</p>
+            <div class="row">
+              <button id="impset" class="btn primary">Replace all</button>
+              <button id="impadd" class="btn">Add to list</button>
+            </div>
+          </div>
+          <label id="setrow" class="field" hidden><span>Autosaved</span><select id="sets"></select></label>
           <p id="sample" class="note">Sample captions to show the idea. Edit them or clear the list.</p>
           <textarea id="srtbox" readonly hidden aria-label="SRT text"></textarea>
         </div>
@@ -275,7 +286,7 @@ input[type=color]{width:44px;height:28px;border:1px solid var(--line);border-rad
         <div id="out" class="out" hidden><p id="otext"></p><button id="save" class="btn primary">Save video</button></div>
         <p id="enote" class="warn"></p>
         <div class="stack">
-          <p class="note">Export plays the video through once in real time, so a 3-minute montage takes about 3 minutes. Keep this screen open and unlocked until it finishes.</p>
+          <p class="note">Export plays the video through once in real time, so a 3-minute video takes about 3 minutes. Keep this screen open and unlocked until it finishes.</p>
           <p class="note">On iPhone the file comes out as MP4, ready for YouTube. Each caption can also be saved as a transparent PNG from the Captions tab, for use as an iMovie overlay.</p>
         </div>
       </div>
@@ -304,12 +315,60 @@ const SAMPLE=[
  {start:9,end:12.5,title:'Pastéis de nata',sub:'Still warm from the oven'}
 ];
 const KEY='caption-studio-v1';
+/* Every video's captions are kept as a separate set, keyed by file name, so opening another video never overwrites them. */
+const SETS='caption-studio-sets-v1';
 const uid=()=>Math.random().toString(36).slice(2,9);
+const copy=a=>a.map(c=>({...c}));
+let setName='',sets=Object.create(null),saveFailed=false;
+try{Object.assign(sets,JSON.parse(localStorage.getItem(SETS)||'{}'))}catch(e){}
 let caps=[],st={...PRESETS[1]},sampleOn=true,sel=null;
-try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){caps=Array.isArray(d.caps)?d.caps:[];st={...st,...d.st};sampleOn=!!d.sample}}catch(e){}
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){caps=Array.isArray(d.caps)?d.caps:[];st={...st,...d.st};sampleOn=!!d.sample;setName=d.set||''}}catch(e){}
 if(!caps.length&&sampleOn)caps=SAMPLE.map(c=>({...c,id:uid()}));
-const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify({caps,st,sample:sampleOn}))}catch(e){}};
-const touched=()=>{if(sampleOn){sampleOn=false;$('#sample').hidden=true}persist()};
+const write=()=>{
+ try{localStorage.setItem(KEY,JSON.stringify({caps,st,sample:sampleOn,set:setName}));localStorage.setItem(SETS,JSON.stringify(sets));saveFailed=false}
+ catch(e){if(!saveFailed){saveFailed=true;toast("Couldn't autosave on this device. Use Copy SRT to keep your captions.")}}
+ renderSets();
+};
+const persist=()=>{
+ if(!sampleOn){
+  if(caps.length){
+   const untitled=!setName||!!(sets[setName]&&sets[setName].untitled);
+   if(!setName)setName='Untitled '+new Date().toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+   sets[setName]={caps:copy(caps),st:{...st},at:Date.now(),untitled};
+  }else if(setName)delete sets[setName];
+ }
+ write();
+};
+function renderSets(){
+ const names=Object.keys(sets).sort((a,b)=>sets[b].at-sets[a].at),el=$('#sets');
+ $('#setrow').hidden=!names.length;
+ el.innerHTML=(sets[setName]?'':'<option value="">Choose saved captions…</option>')+names.map(n=>`<option value="${esc(n)}">${esc(n)} · ${sets[n].caps.length}</option>`).join('');
+ el.value=sets[setName]?setName:'';
+}
+/* Puts everything back as it was when called, for Undo. */
+const snapshot=()=>{
+ const s={caps:copy(caps),st:{...st},setName,sampleOn,sets:{...sets}};
+ return()=>{caps=s.caps;st=s.st;setName=s.setName;sampleOn=s.sampleOn;sets=Object.assign(Object.create(null),s.sets);write();showAll()};
+};
+const showAll=()=>{sel=null;$('#sample').hidden=!sampleOn;syncStyle();render();fontsThenDraw()};
+function openSet(n){caps=copy(sets[n].caps);st={...st,...sets[n].st};setName=n;sampleOn=false;write();showAll()}
+/* A video was opened: bring back its captions, or carry on with the ones on screen. */
+function openedVideo(n){
+ if(n===setName)return;
+ if(sets[n]){openSet(n);toast(`Brought back ${caps.length} caption${caps.length===1?'':'s'} for this video`);return}
+ if(sampleOn){setName=n;write();toast('Video loaded. The sample captions are still in the list to edit or clear.');return}
+ if(!caps.length){setName=n;write();return}
+ const old=setName;
+ if(sets[old]&&sets[old].untitled){delete sets[old];setName=n;persist();return}
+ setName=n;persist();
+ toast(`Started with a copy of the captions from ${old}`,{label:'Start empty',fn:()=>{caps=[];persist();showAll()}});
+}
+let askedKeep=false;
+const touched=()=>{
+ if(sampleOn){sampleOn=false;$('#sample').hidden=true}
+ if(!askedKeep){askedKeep=true;try{navigator.storage.persist().catch(()=>{})}catch(e){}}
+ persist();
+};
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.round(Math.max(0,t||0)*10)/10;const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
@@ -323,7 +382,7 @@ const vid=document.createElement('video');
 vid.playsInline=true;vid.setAttribute('playsinline','');vid.preload='auto';
 vid.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none';
 document.body.append(vid);
-let has=false,url=null,fname='montage',exporting=false,scrubbing=false;
+let has=false,url=null,vname='',fname='video',exporting=false,scrubbing=false;
 
 function dims(){
  if(!has||!vid.videoWidth)return[1920,1080];
@@ -412,13 +471,13 @@ function setPlay(on){$('#ip').toggleAttribute('hidden',on);$('#ia').toggleAttrib
 $('#file').addEventListener('change',e=>{
  const f=e.target.files&&e.target.files[0];if(!f)return;
  if(url)URL.revokeObjectURL(url);
- url=URL.createObjectURL(f);fname=f.name.replace(/\.[^.]+$/,'').replace(/[^\w\- ]+/g,'').trim()||'montage';
+ url=URL.createObjectURL(f);fname=f.name.replace(/\.[^.]+$/,'').replace(/[^\w\- ]+/g,'').trim()||'video';vname=f.name;
  has=false;vid.src=url;vid.load();e.target.value='';
 });
 vid.addEventListener('loadedmetadata',()=>{
  has=true;$('#empty').hidden=true;$('#scrub').disabled=false;$('#scrub').max=vid.duration||1;
  size();vid.currentTime=Math.min(.05,vid.duration||0);ui();
- if(sampleOn)toast('Video loaded. The sample captions are still in the list to edit or clear.');
+ openedVideo(vname);
 });
 vid.addEventListener('loadeddata',draw);
 vid.addEventListener('seeked',()=>{draw();ui()});
@@ -488,7 +547,10 @@ $('#add').addEventListener('click',()=>{
 });
 let clearArm=0;
 $('#clear').addEventListener('click',e=>{
- if(Date.now()-clearArm<3000){caps=[];clearArm=0;e.target.textContent='Clear all';sampleOn=false;$('#sample').hidden=true;persist();render();draw();toast('All captions cleared');return}
+ if(Date.now()-clearArm<3000){
+  const undo=snapshot();caps=[];clearArm=0;e.target.textContent='Clear all';sampleOn=false;
+  if(!has)setName=''; // no video open: start afresh and leave the saved set alone
+  persist();showAll();toast('All captions cleared',{label:'Undo',fn:undo});return}
  clearArm=Date.now();e.target.textContent='Tap again to clear';setTimeout(()=>{e.target.textContent='Clear all'},3000);
 });
 const p2=n=>String(n).padStart(2,'0');
@@ -499,6 +561,34 @@ $('#srt').addEventListener('click',async()=>{
  try{await navigator.clipboard.writeText(s);toast('SRT copied')}
  catch(e){const t=$('#srtbox');t.hidden=false;t.value=s;t.focus();t.select();toast('Copy the SRT text below')}
 });
+
+/* ---------- import ---------- */
+const T='((?:\\d+:)?\\d{1,3}:\\d{1,2}(?:[.,]\\d{1,3})?)',TIMES=new RegExp(`^\\s*${T}\\s*(?:-->|->|→|–|—|-|to)\\s*${T}(?:\\s+\\w+:\\S+)*\\s*$`);
+const secs=v=>v.replace(',','.').split(':').reduce((a,b)=>a*60+ +b,0);
+function parseSrt(text){
+ const out=[];let cur=null;
+ const lines=text.replace(/^\uFEFF/,'').split(/\r\n?|\n/);
+ lines.forEach((raw,i)=>{
+  const m=TIMES.exec(raw);
+  if(m){const start=secs(m[1]),end=secs(m[2]);cur={start,end:end>start?end:start+2,text:[]};out.push(cur);return}
+  if(!cur||/^\s*\d+\s*$/.test(raw)&&TIMES.test(lines[i+1]||''))return; // the number above the times
+  const l=raw.replace(/<\/?(?:i|b|u|font)(?:\s[^>]*)?>|\{\\[^}]*\}/gi,'').trim();if(l)cur.text.push(l);
+ });
+ return out.filter(c=>c.text.length).map(c=>({id:uid(),start:c.start,end:c.end,title:c.text[0],sub:c.text.slice(1).join(' ')}));
+}
+const showImp=on=>{$('#imp').hidden=!on;$('#paste').setAttribute('aria-expanded',String(on));if(on)$('#impbox').focus()};
+$('#paste').addEventListener('click',()=>showImp($('#imp').hidden));
+function importSrt(add){
+ const got=parseSrt($('#impbox').value);
+ if(!got.length){toast($('#impbox').value.trim()?'No captions found. Each one needs a line of times above it.':'Paste your captions into the box first');return}
+ const undo=snapshot();
+ caps=add&&!sampleOn?[...caps,...got]:got;
+ touched();showAll();$('#impbox').value='';showImp(false);
+ toast(`${got.length} caption${got.length===1?'':'s'} ${add?'added':'imported'}`,{label:'Undo',fn:undo});
+}
+$('#impset').addEventListener('click',()=>importSrt(false));
+$('#impadd').addEventListener('click',()=>importSrt(true));
+$('#sets').addEventListener('change',e=>{if(sets[e.target.value])openSet(e.target.value)});
 
 /* ---------- style ---------- */
 const fontOpts=FONTS.map(f=>`<option value="${f}">${f}</option>`).join('');
@@ -609,6 +699,8 @@ function toast(msg,act){
  if(act){const b=document.createElement('button');b.textContent=act.label;b.addEventListener('click',()=>{act.fn();el.classList.remove('show')});el.append(b)}
  el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),act?6000:2800);
 }
+
+if(!sampleOn&&caps.length&&!sets[setName])persist();else renderSets(); // also files away captions saved by older versions
 
 if('serviceWorker' in navigator&&!framed&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
