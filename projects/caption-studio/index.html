@@ -298,16 +298,18 @@ input[type=color]{width:44px;height:28px;border:1px solid var(--line);border-rad
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const FONTS=['Inter','Inter Tight','Montserrat','Space Grotesk','Playfair Display','DM Serif Display','Fraunces','Bebas Neue','Caveat'];
+/* 'System' is the device's own UI font: nothing to download, so it always works offline. */
+const fam=f=>f==='System'?'system-ui, -apple-system, sans-serif':`"${f}", system-ui, sans-serif`;
+const FONTS=['System','Inter','Inter Tight','Montserrat','Space Grotesk','Playfair Display','DM Serif Display','Fraunces','Bebas Neue','Caveat'];
 const base={subSize:.5,track:0,caps:false,shadow:true,bg:'none',bgColor:'#000000',bgAlpha:.5,radius:.4,margin:7,anim:'fade'};
 const PRESETS=[
- {...base,name:'Clean',font:'Inter',subFont:'Inter',weight:600,size:5.2,color:'#ffffff',v:'bottom',h:'center'},
- {...base,name:'Postcard',font:'Playfair Display',subFont:'Inter',weight:600,size:7.6,color:'#ffffff',v:'bottom',h:'left',margin:8,anim:'rise',subSize:.46},
- {...base,name:'Label',font:'Inter',subFont:'Inter',weight:700,size:4.8,color:'#141414',shadow:false,bg:'box',bgColor:'#ffffff',bgAlpha:.94,radius:.5,v:'bottom',h:'left',anim:'rise',subSize:.6},
+ {...base,name:'Clean',font:'System',subFont:'System',weight:600,size:5.2,color:'#ffffff',v:'bottom',h:'center'},
+ {...base,name:'Postcard',font:'Playfair Display',subFont:'System',weight:600,size:7.6,color:'#ffffff',v:'bottom',h:'left',margin:8,anim:'rise',subSize:.46},
+ {...base,name:'Label',font:'System',subFont:'System',weight:700,size:4.8,color:'#141414',shadow:false,bg:'box',bgColor:'#ffffff',bgAlpha:.94,radius:.5,v:'bottom',h:'left',anim:'rise',subSize:.6},
  {...base,name:'Band',font:'Montserrat',subFont:'Montserrat',weight:800,size:4.4,color:'#ffffff',caps:true,track:.08,shadow:false,bg:'band',bgAlpha:.55,radius:0,v:'bottom',h:'center',margin:6,subSize:.55},
- {...base,name:'Headline',font:'Bebas Neue',subFont:'Inter',weight:400,size:12,color:'#ffffff',caps:true,track:.04,v:'middle',h:'center',anim:'rise',subSize:.26},
+ {...base,name:'Headline',font:'Bebas Neue',subFont:'System',weight:400,size:12,color:'#ffffff',caps:true,track:.04,v:'middle',h:'center',anim:'rise',subSize:.26},
  {...base,name:'Journal',font:'Caveat',subFont:'Caveat',weight:600,size:8,color:'#fff6e0',v:'bottom',h:'right',subSize:.6},
- {...base,name:'Serif box',font:'DM Serif Display',subFont:'Inter',weight:400,size:6.2,color:'#ffffff',shadow:false,bg:'box',bgColor:'#101010',bgAlpha:.5,radius:.3,v:'top',h:'left',subSize:.45}
+ {...base,name:'Serif box',font:'DM Serif Display',subFont:'System',weight:400,size:6.2,color:'#ffffff',shadow:false,bg:'box',bgColor:'#101010',bgAlpha:.5,radius:.3,v:'top',h:'left',subSize:.45}
 ];
 const SAMPLE=[
  {start:.5,end:4,title:'Lisbon',sub:'Day one · Alfama at golden hour'},
@@ -420,7 +422,7 @@ function drawCap(c,cap,t,W,H,full){
  if(a<=0.001)return;
  const fs=s.size*u,ss=fs*s.subSize,ls='letterSpacing' in c;
  const t1=s.caps?String(cap.title||'').toUpperCase():String(cap.title||''),t2=s.caps?String(cap.sub||'').toUpperCase():String(cap.sub||'');
- const f1=`${s.weight} ${fs}px "${s.font}", system-ui, sans-serif`,f2=`500 ${ss}px "${s.subFont}", system-ui, sans-serif`;
+ const f1=`${s.weight} ${fs}px ${fam(s.font)}`,f2=`500 ${ss}px ${fam(s.subFont)}`;
  const px=s.bg==='none'?0:fs*.45,py=s.bg==='none'?0:fs*.3;
  const mx=Math.max(W*.05,s.margin*u*1.2),my=s.margin*u;
  const maxW=W-2*mx-2*px;
@@ -591,9 +593,9 @@ $('#impadd').addEventListener('click',()=>importSrt(true));
 $('#sets').addEventListener('change',e=>{if(sets[e.target.value])openSet(e.target.value)});
 
 /* ---------- style ---------- */
-const fontOpts=FONTS.map(f=>`<option value="${f}">${f}</option>`).join('');
+const fontOpts=FONTS.map(f=>`<option value="${f}">${f==='System'?'System (device default)':f}</option>`).join('');
 $$('select[data-k=font],select[data-k=subFont]').forEach(s=>s.innerHTML=fontOpts);
-$('#presets').innerHTML=PRESETS.map((p,i)=>`<button class="pre" data-p="${i}" style="font-family:'${p.font}',system-ui;font-weight:${p.weight}">${p.name}</button>`).join('');
+$('#presets').innerHTML=PRESETS.map((p,i)=>`<button class="pre" data-p="${i}" style="font-family:${esc(fam(p.font))};font-weight:${p.weight}">${p.name}</button>`).join('');
 function syncStyle(){
  $$('[data-k]').forEach(el=>{const v=st[el.dataset.k];if(el.type==='checkbox')el.checked=!!v;else if(v!==undefined)el.value=v});
  $$('.pre').forEach(b=>b.setAttribute('aria-pressed',String(PRESETS[b.dataset.p].name===st.name)));
@@ -601,7 +603,7 @@ function syncStyle(){
 function fontsThenDraw(){
  draw();
  if(!document.fonts)return;
- Promise.all([document.fonts.load(`${st.weight} 40px "${st.font}"`),document.fonts.load(`500 40px "${st.subFont}"`)]).then(draw,draw);
+ Promise.all([document.fonts.load(`${st.weight} 40px ${fam(st.font)}`),document.fonts.load(`500 40px ${fam(st.subFont)}`)]).then(draw,draw);
 }
 $('#presets').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;st={...PRESETS[+b.dataset.p]};syncStyle();persist();fontsThenDraw()});
 const onStyle=e=>{const el=e.target,k=el.dataset.k;if(!k)return;
@@ -630,7 +632,7 @@ async function saveBlob(b,name){
 }
 async function savePng(c){
  const[W,H]=dims(),o=document.createElement('canvas');o.width=W;o.height=H;
- try{if(document.fonts)await document.fonts.load(`${st.weight} 40px "${st.font}"`)}catch(e){}
+ try{if(document.fonts)await document.fonts.load(`${st.weight} 40px ${fam(st.font)}`)}catch(e){}
  drawCap(o.getContext('2d'),c,0,W,H,true);
  const b=await new Promise(r=>o.toBlob(r,'image/png'));if(!b){toast("Couldn't make the PNG");return}
  saveBlob(b,`caption-${p2(caps.indexOf(c)+1)}.png`);
