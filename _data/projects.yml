@@ -93,3 +93,11 @@ projects:
       completely private."
     url: /projects/caption-studio/
     link_text: Open Caption Studio
+  - title: Statement Data Extractor
+    section: Web Tools
+    description: "Turn bank or credit card statement PDFs into a list of
+      transactions you can download as CSV or paste into a spreadsheet. Checks
+      its work against the balances printed on the statement. Built with Claude,
+      and completely private: your statements never leave your browser."
+    url: /projects/statement-extractor/
+    link_text: Open the Statement Data Extractor

@@ -1,0 +1,927 @@
+<!doctype html>
+<!--
+  Statement Data Extractor
+  Copyright (c) 2026 Tom Donohue
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+-->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Statement Data Extractor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}
+[hidden]:not([hidden=until-found i]){display:none!important}
+</style>
+<style>
+/* Layout: single column — header, drop zone, column settings, summary strip, transactions table, how it works */
+:root{
+  --bg:#f3f5f3; --surface:#ffffff; --ink:#18211d; --muted:#5d6b64; --line:#d8dfdb;
+  --accent:#1d5e4b; --accent-soft:#e3efe9; --warn:#9a5b00; --warn-soft:#fbf0dc; --bad:#a3302a; --bad-soft:#f8e5e3; --good:#1d6b3f;
+  --f-display:"Schibsted Grotesk",system-ui,sans-serif; --f-body:"Schibsted Grotesk",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121715; --surface:#1a211e; --ink:#e4ebe7; --muted:#97a69f; --line:#2d3833;
+  --accent:#6cc3a3; --accent-soft:#1f322b; --warn:#e7b25c; --warn-soft:#352a17; --bad:#ef8a80; --bad-soft:#3a201d; --good:#7fd19d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121715; --surface:#1a211e; --ink:#e4ebe7; --muted:#97a69f; --line:#2d3833;
+  --accent:#6cc3a3; --accent-soft:#1f322b; --warn:#e7b25c; --warn-soft:#352a17; --bad:#ef8a80; --bad-soft:#3a201d; --good:#7fd19d; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px}
+.wrap{max-width:960px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1{font-family:var(--f-display);font-weight:700;font-size:28px;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h2{font-family:var(--f-display);font-size:19px;margin:0;font-weight:600;text-wrap:balance}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:0;font-weight:600}
+p{margin:0;max-width:68ch}
+.lede{color:var(--muted)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:20px;display:flex;flex-direction:column;gap:16px;min-width:0}
+label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+input[type=number],input[type=password],select{font-family:var(--f-mono);font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);width:100%}
+select{font-family:var(--f-body);width:auto}
+input:focus,select:focus,button:focus-visible,[contenteditable]:focus{outline:2px solid var(--accent);outline-offset:1px}
+button{font:inherit;font-weight:600;font-size:14px;padding:8px 16px;border-radius:4px;border:1px solid var(--accent);background:var(--accent);color:var(--surface);cursor:pointer}
+button.ghost{background:transparent;color:var(--accent)}
+button:disabled{opacity:.5;cursor:default}
+.head-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;align-items:center}
+.head-row .ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.inline{flex-direction:row;align-items:center;gap:8px}
+
+/* drop zone */
+.drop{border:2px dashed var(--line);border-radius:6px;padding:28px 20px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;transition:border-color .15s,background .15s}
+.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+@media (prefers-reduced-motion:reduce){.drop{transition:none}}
+.drop p{color:var(--muted);font-size:14px}
+.drop .big{color:var(--ink);font-weight:600;font-size:16px}
+.files{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.files li{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:14px;padding:10px 12px;border:1px solid var(--line);border-radius:4px}
+.files .nm{font-weight:600;overflow-wrap:anywhere}
+.files .st{font-size:13px;color:var(--muted)}
+.files .st.bad{color:var(--bad)}
+.files .st.warn{color:var(--warn)}
+.files form{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.files form input{width:200px}
+.files .x{margin-left:auto;padding:2px 8px;font-size:13px}
+
+/* settings */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.colmap{display:flex;flex-direction:column;gap:10px}
+.colmap .fname{font-size:13px;font-weight:600;color:var(--ink)}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.col{border:1px solid var(--line);border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.col .eg{font-family:var(--f-mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.col select{width:100%}
+.note{font-size:13px;color:var(--muted)}
+.msg{font-size:14px;padding:10px 14px;border-radius:4px;background:var(--warn-soft);color:var(--ink);border-left:3px solid var(--warn)}
+.msg.bad{background:var(--bad-soft);border-left-color:var(--bad)}
+
+/* summary strip */
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border:1px solid var(--line);border-radius:6px;background:var(--surface);overflow:hidden}
+.summary div{padding:14px 18px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:2px;margin-bottom:-1px}
+.summary .v{font-family:var(--f-mono);font-size:20px;font-weight:500;font-variant-numeric:tabular-nums}
+.summary .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.summary .s{font-size:12.5px;color:var(--muted)}
+.summary .good .v{color:var(--good)}
+.summary .bad .v{color:var(--bad)}
+
+/* table */
+.tablewrap{overflow-x:auto;max-height:70vh;overflow-y:auto;border:1px solid var(--line);border-radius:4px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;background:var(--surface);z-index:1}
+td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.num,th.num{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.date{font-family:var(--f-mono);white-space:nowrap}
+td.desc{min-width:220px}
+@media (max-width:560px){td.desc{min-width:150px}}
+td.in{color:var(--good)}
+td.chk{text-align:center;width:28px}
+td.chk.ok{color:var(--good)}
+td.chk.no{color:var(--bad);font-weight:700}
+td.src{color:var(--muted);font-size:12px;white-space:nowrap}
+tr:hover td{background:var(--bg)}
+tr.badrow td{background:var(--bad-soft)}
+[contenteditable]{border-radius:2px;cursor:text}
+[contenteditable]:hover{box-shadow:inset 0 0 0 1px var(--line)}
+td .del{padding:0 6px;font-size:13px;border:none;background:transparent;color:var(--muted);line-height:1.4}
+td .del:hover{color:var(--bad)}
+.empty{color:var(--muted);font-size:14px;padding:20px;text-align:center}
+
+/* debug */
+details summary{cursor:pointer;font-size:14px;color:var(--accent);font-weight:600}
+.lines{font-family:var(--f-mono);font-size:11.5px;line-height:1.6;max-height:420px;overflow:auto;margin-top:10px;border:1px solid var(--line);border-radius:4px;padding:8px;white-space:pre}
+.lines .k{display:inline-block;width:72px;color:var(--muted)}
+.lines .k.txn{color:var(--accent)}
+.lines .k.cont{color:var(--good)}
+.lines .k.balance,.lines .k.header{color:var(--warn)}
+.lines .pg{color:var(--muted);font-weight:600}
+.lines mark{background:var(--accent-soft);color:inherit}
+
+ul.rules{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;max-width:72ch;color:var(--muted);font-size:14px}
+ul.rules b{color:var(--ink);font-weight:600}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:8px">
+    <h1>Statement Data Extractor</h1>
+    <p class="lede">Turn bank or credit card statement PDFs into a table of transactions you can download as CSV. Everything happens in your browser: your statements are never uploaded, and nothing is saved.</p>
+  </header>
+
+  <section class="panel" aria-label="Statements">
+    <div class="drop" id="drop">
+      <p class="big">Drop PDF statements here</p>
+      <p>Add several at once to combine them into one list.</p>
+      <div><button type="button" id="pick">Choose PDFs</button></div>
+      <input type="file" id="file" accept="application/pdf,.pdf" multiple class="sr" tabindex="-1">
+    </div>
+    <ul class="files" id="files" hidden></ul>
+  </section>
+
+  <section class="panel" id="settings" hidden aria-label="Settings">
+    <div class="head-row"><h3>How to read the statement</h3></div>
+    <div class="grid">
+      <label>Dates are written
+        <select id="dateOrder">
+          <option value="auto">Work it out</option>
+          <option value="dmy">Day first (31/01/2026)</option>
+          <option value="mdy">Month first (01/31/2026)</option>
+        </select>
+      </label>
+      <label>Description on more than one line
+        <select id="wrap">
+          <option value="auto">Work it out</option>
+          <option value="prev">Extra lines go with the row above</option>
+          <option value="next">Extra lines go with the row below</option>
+        </select>
+      </label>
+      <label>Dates in the CSV
+        <select id="outDate">
+          <option value="iso">2026-01-31</option>
+          <option value="uk">31/01/2026</option>
+          <option value="us">01/31/2026</option>
+        </select>
+      </label>
+    </div>
+    <div id="colmaps" class="colmap"></div>
+    <p class="note">Changing any of these reads the statements again, which discards edits you've made in the table.</p>
+  </section>
+
+  <section id="summary" class="summary" aria-live="polite" hidden></section>
+
+  <section class="panel" id="results" hidden aria-label="Transactions">
+    <div class="head-row">
+      <h3>Transactions</h3>
+      <div class="ctl">
+        <button type="button" id="copy" class="ghost">Copy for spreadsheet</button>
+        <button type="button" id="csv">Download CSV</button>
+      </div>
+    </div>
+    <div id="warnings"></div>
+    <p class="note">Click a date, description or amount to correct it. A ✓ means the balance printed on the statement matches the transactions above it, and ✗ means it doesn't, so a row near there was misread.</p>
+    <div class="tablewrap"><table id="tbl"></table></div>
+    <details id="debug">
+      <summary>Show how each line of text was read</summary>
+      <div class="lines" id="lines"></div>
+    </details>
+  </section>
+
+  <section class="panel">
+    <h3>How it works</h3>
+    <ul class="rules">
+      <li><b>Reading the PDF.</b> Uses <a href="https://mozilla.github.io/pdf.js/">PDF.js</a>, the PDF engine from Firefox, to get each piece of text and where it sits on the page. Text at the same height is joined into lines.</li>
+      <li><b>Two-column pages.</b> Some statements, especially credit cards, print transactions in two columns side by side. If a second column of dates starts part-way across the page, each page is read down the left column first, then the right.</li>
+      <li><b>Finding amounts.</b> Anything that looks like money with two decimal places (1,234.56, £12.00, -5.50, 20.00 DR) is lined up by its right-hand edge. Amounts that line up on many rows form a column.</li>
+      <li><b>Naming the columns.</b> If the statement has headings like <i>Paid out</i>, <i>Money in</i>, <i>Amount</i> or <i>Balance</i>, they're used. If not, it guesses, and checks the guess against the balance column. You can change the guess under <i>Amount columns</i>.</li>
+      <li><b>Credit cards.</b> These print spending and payments the same way, so spending is turned negative and anything marked CR, or described as a payment or refund, is made positive. The result is checked against the previous and new balances. If a refund isn't labelled, the check will fail and you can correct its sign in the table.</li>
+      <li><b>Dates.</b> A line that starts with a date begins a new day. Rows without a date (some banks only print it once a day) take the last date seen. When the year is missing, it's taken from the statement and moves on at December → January.</li>
+      <li><b>Skipped lines.</b> Opening, closing and brought/carried forward balances, totals, and anything before the first dated row (addresses, summary boxes) are left out. Opening balances are still used to check the first rows.</li>
+      <li><b>Not supported yet:</b> scanned statements (images with no text in them), amounts written with a decimal comma (1.234,56), and layouts where each transaction is a card or block rather than a table row.</li>
+    </ul>
+  </section>
+</div>
+
+<script type="module">
+const PDFJS="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/";
+let pdfjs=null;
+async function lib(){
+  if(!pdfjs){
+    pdfjs=await import(PDFJS+"pdf.min.mjs");
+    pdfjs.GlobalWorkerOptions.workerSrc=PDFJS+"pdf.worker.min.mjs";
+  }
+  return pdfjs;
+}
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- state ---------- */
+// files: {id,name,status,msg,needsPassword,buf,lines,pageW,clusters,roles,headerRoles,year,yearGuess,usesYearless}
+let files=[], txns=[], nextId=1;
+const SETTINGS_KEY="statementExtractor";
+const settings=Object.assign({dateOrder:"auto",wrap:"auto",outDate:"iso"},loadSettings());
+function loadSettings(){ try{ return JSON.parse(localStorage.getItem(SETTINGS_KEY))||{}; }catch(e){ return {}; } }
+function saveSettings(){ try{ localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings)); }catch(e){} }
+
+/* ---------- patterns ---------- */
+const MONTHS=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+const MON="(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.?";
+const DATE_RES=[
+  // 31/01/2026, 31-01-26, 31.01.2026
+  {re:/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4}|\d{2})(?=\s|$)/, f:m=>({a:+m[1],b:+m[2],y:yr(m[3])})},
+  // 2026-01-31
+  {re:/^(\d{4})-(\d{1,2})-(\d{1,2})(?=\s|$)/, f:m=>({d:+m[3],mo:+m[2],y:+m[1]})},
+  // 31 Jan 2026, 31st January 26, 31-Jan-2026, 31 Jan
+  {re:new RegExp("^(\\d{1,2})(?:st|nd|rd|th)?[\\s\\-]+"+MON+"(?:[\\s\\-,]+(\\d{4}|\\d{2}))?(?=\\s|$)","i"), f:m=>({d:+m[1],mo:mon(m[2]),y:m[3]?yr(m[3]):null})},
+  // Jan 31, 2026 / January 31
+  {re:new RegExp("^"+MON+"\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+(\\d{4}))?(?=\\s|$)","i"), f:m=>({d:+m[2],mo:mon(m[1]),y:m[3]?+m[3]:null})},
+  // 31/01 (no year)
+  {re:/^(\d{1,2})\/(\d{1,2})(?=\s|$)/, f:m=>({a:+m[1],b:+m[2],y:null})},
+];
+function yr(s){ return s.length===2?2000+(+s):+s; }
+function mon(s){ return MONTHS.indexOf(s.slice(0,3).toLowerCase())+1; }
+
+// Money: needs exactly two decimal places so reference numbers and quantities aren't picked up.
+const MONEY=/^(\()?\s*([-−–+])?\s*([£$€])?\s*([-−–])?\s*((?:\d{1,3}(?:,\d{3})+|\d+)\.\d{2})\s*(\))?\s*(CR|DR|OD|D|C|-)?$/i;
+function parseMoney(s){
+  const m=MONEY.exec(s.trim()); if(!m) return null;
+  let v=parseFloat(m[5].replace(/,/g,""));
+  const neg=(m[1]&&m[6])||/[-−–]/.test(m[2]||"")||/[-−–]/.test(m[4]||"")||/^(DR|OD|D|-)$/i.test(m[7]||"");
+  return {v:neg?-v:v, marked:!!(neg||m[2]==="+"||/^(CR|C)$/i.test(m[7]||""))};
+}
+const BAL_LINE=/(brought forward|carried forward|b\/f\b|c\/f\b|opening balance|closing balance|start(ing)? balance|end(ing)? balance|balance (at|on) (start|end)|previous balance|new balance|balance from previous)/i;
+const TOTAL_LINE=/^(sub[- ]?)?totals?\b|^total (paid|money|payments|credits|debits)/i;
+
+// Credit card wording for money coming off the bill, when the amount itself has no CR or minus sign.
+const CARD_CREDIT=/^((direct debit )?payments?\b(?! (protection|fee|charge))|refund\b|cashback\b)|\bpayment\b.*\b(received|thank you)\b|^thank you for your payment/i;
+
+/* ---------- reading the PDF ---------- */
+async function readPdf(f){
+  const {getDocument}=await lib();
+  const task=getDocument({data:f.buf.slice(0),password:f.password||undefined,isEvalSupported:false});
+  const doc=await task.promise;
+  const lines=[]; let items=0, pageW=600;
+  for(let p=1;p<=doc.numPages;p++){
+    const page=await doc.getPage(p);
+    const vp=page.getViewport({scale:1});
+    pageW=Math.max(pageW,vp.width);
+    const tc=await page.getTextContent();
+    const frags=[];
+    for(const it of tc.items){
+      if(!it.str||!it.str.trim()) continue;
+      const [a,b,,d,x,y]=it.transform;
+      if(Math.abs(b)>0.01) continue;              // rotated text (watermarks, side notes)
+      const h=Math.abs(d)||it.height||8;
+      frags.push({str:it.str,x0:x,x1:x+(it.width||it.str.length*h*0.5),y:vp.height-y,h});
+      items++;
+    }
+    lines.push(...toLines(frags,p));
+    page.cleanup();
+  }
+  const pages=doc.numPages;
+  await doc.destroy();
+  return {lines:splitColumns(lines,pageW),items,pageW,pages};
+}
+
+const median=a=>{ const s=[...a].sort((x,y)=>x-y); return s[Math.floor(s.length/2)]; };
+
+// Some statements (e.g. credit cards) print transactions in two columns per page. Spot a second
+// column of dates starting part-way across the page, then read each page left column first, then
+// right. Right-column text is shifted left so both columns line up as one set of columns.
+function splitColumns(lines,pageW){
+  const lx=[], rx=[];
+  for(const l of lines){
+    const c0=l.cells[0];
+    if(c0.x0<pageW*0.3&&matchDate(c0.text)) lx.push(c0.x0);
+    l.cells.forEach((c,i)=>{
+      if(c.x0>pageW*0.35&&c.x0<pageW*0.7&&!c.money&&matchDate(c.text)&&l.cells.slice(i+1).some(r=>r.money)) rx.push({x:c.x0,page:l.page});
+    });
+  }
+  if(rx.length<3) return lines;
+  const rX=median(rx.map(r=>r.x));
+  if(rx.filter(r=>Math.abs(r.x-rX)<=8).length<3) return lines;
+  const shift=rX-(lx.length?median(lx):Math.min(...lines.map(l=>l.cells[0].x0)));
+
+  // the gutter: the least-covered x between mid-page and the right-hand dates
+  const pages=new Set(rx.map(r=>r.page));
+  const W=Math.ceil(pageW), cov=new Array(W+1).fill(0);
+  for(const l of lines) if(pages.has(l.page)) for(const c of l.cells)
+    for(let x=Math.max(0,Math.ceil(c.x0));x<=Math.min(W,Math.floor(c.x1));x++) cov[x]++;
+  const lo=Math.floor(pageW*0.35), hi=Math.floor(rX)-1;
+  let min=Infinity; for(let x=lo;x<=hi;x++) min=Math.min(min,cov[x]);
+  let end=hi; while(end>lo&&cov[end]!==min) end--;
+  let start=end; while(start>lo&&cov[start-1]===min) start--;
+  const g=(start+end)/2;
+
+  const out=[];
+  const byPage=new Map();
+  for(const l of lines){ if(!byPage.has(l.page)) byPage.set(l.page,[]); byPage.get(l.page).push(l); }
+  for(const [page,pl] of byPage){
+    const cells=pl.flatMap(l=>l.cells);
+    const crossing=cells.filter(c=>c.x0<g&&c.x1>g).length;
+    if(crossing>Math.max(2,cells.length*0.03)){ out.push(...pl); continue; }   // not a two-column page
+    const left=[], right=[];
+    for(const l of pl){
+      const L=l.cells.filter(c=>c.x0<g), R=l.cells.filter(c=>c.x0>=g).map(c=>({...c,x0:c.x0-shift,x1:c.x1-shift}));
+      if(L.length) left.push({...l,cells:L,col:1});
+      if(R.length) right.push({...l,cells:R,col:2});
+    }
+    out.push(...left,...right);
+  }
+  return out;
+}
+
+// Group fragments into lines (same baseline), then split each line into cells at wide gaps.
+function toLines(frags,page){
+  frags.sort((a,b)=>a.y-b.y||a.x0-b.x0);
+  const rows=[];
+  for(const f of frags){
+    const r=rows.length?rows[rows.length-1]:null;
+    if(r && Math.abs(f.y-r.y)<=Math.max(1.5,Math.min(f.h,r.h)*0.45)) r.frags.push(f);
+    else rows.push({y:f.y,h:f.h,frags:[f]});
+  }
+  return rows.map(r=>{
+    r.frags.sort((a,b)=>a.x0-b.x0);
+    const cells=[]; let c=null;
+    for(const f of r.frags){
+      const gap=c?f.x0-c.x1:Infinity;
+      if(c && gap<f.h*0.9){
+        c.text+=(gap>f.h*0.12&&!/\s$/.test(c.text)&&!/^\s/.test(f.str)?" ":"")+f.str;
+        c.x1=Math.max(c.x1,f.x1);
+      }else{
+        c={text:f.str,x0:f.x0,x1:f.x1};
+        cells.push(c);
+      }
+    }
+    for(const c of cells){ c.text=c.text.replace(/\s+/g," ").trim(); c.money=parseMoney(c.text); }
+    // a lone letter after the first cell is usually an icon font glyph (e.g. contactless)
+    return {page,y:r.y,h:r.h,cells:cells.filter((c,i)=>c.text&&!(i>0&&/^[A-Za-z]$/.test(c.text)))};
+  }).filter(l=>l.cells.length);
+}
+
+/* ---------- columns ---------- */
+// Cluster money cells by right edge; columns that show up on many rows are the amount columns.
+function findClusters(lines,pageW){
+  const pts=[];
+  lines.forEach((l,li)=>{
+    const dated=l.cells[0].x0<pageW*0.4&&!!matchDate(l.cells[0].text);
+    l.cells.forEach(c=>{ if(c.money) pts.push({x:c.x1,li,c,dated}); });
+  });
+  pts.sort((a,b)=>a.x-b.x);
+  const cl=[];
+  for(const p of pts){
+    const k=cl.length?cl[cl.length-1]:null;
+    if(k && p.x-k.x<=10){ k.pts.push(p); k.x=k.pts.reduce((s,q)=>s+q.x,0)/k.pts.length; }
+    else cl.push({x:p.x,pts:[p]});
+  }
+  cl.forEach(k=>{ k.rows=new Set(k.pts.map(p=>p.li)).size; k.dated=new Set(k.pts.filter(p=>p.dated).map(p=>p.li)).size; });
+  const max=Math.max(0,...cl.map(k=>k.rows));
+  const sig=cl.filter(k=>k.rows>=2&&k.rows>=max*0.15);
+  sig.forEach((k,i)=>{ k.id=i; k.pts.forEach(p=>p.c.col=i); k.samples=k.pts.slice(0,4).map(p=>p.c.text); });
+  return sig;
+}
+
+function headerRole(text){
+  const t=text.toLowerCase().replace(/[£$€()\[\]:.]/g," ").replace(/\s+/g," ").trim();
+  if(/\bbalance\b/.test(t)) return "bal";
+  if(/\b(paid out|money out|out|debits?|withdrawals?|withdrawn|payments out|spent|charges?)\b/.test(t)) return "out";
+  if(/\b(paid in|money in|in|credits?|deposits?|receipts|received)\b/.test(t)) return "in";
+  if(/\b(amount|value)\b/.test(t)) return "amt";
+  return null;
+}
+
+// Look for a heading row naming the columns and map each money cluster to the closest heading.
+function rolesFromHeader(lines,clusters){
+  for(const l of lines){
+    const hs=l.cells.map(c=>({c,r:headerRole(c.text)})).filter(h=>h.r&&h.c.text.length<30);
+    const kinds=new Set(hs.map(h=>h.r));
+    if(hs.length<2 || l.cells.some(c=>c.money) || !(kinds.has("bal")||kinds.has("amt")||(kinds.has("in")&&kinds.has("out")))) continue;
+    const roles={};
+    for(const k of clusters){
+      let best=null,bd=Infinity;
+      for(const h of hs){
+        const cx=(h.c.x0+h.c.x1)/2;
+        const d=Math.min(Math.abs(h.c.x1-k.x),Math.abs(cx-k.x),k.x>=h.c.x0-4&&k.x<=h.c.x1+40?0:Infinity);
+        if(d<bd){ bd=d; best=h; }
+      }
+      roles[k.id]=bd<70?best.r:"ignore";
+    }
+    // the heading row usually repeats on every page
+    const sig=l.cells.map(c=>c.text).join("|");
+    for(const o of lines) if(o.cells.map(c=>c.text).join("|")===sig) o.header=true;
+    return roles;
+  }
+  return null;
+}
+
+function guessRoles(lines,clusters){
+  const roles={}; clusters.forEach(k=>roles[k.id]="ignore");
+  // summary boxes have their own column of amounts but never a date beside them
+  const anyDated=clusters.some(k=>k.dated);
+  const ks=clusters.filter(k=>!anyDated||k.dated).sort((a,b)=>a.x-b.x);
+  if(!ks.length) return roles;
+  if(ks.length===1){ roles[ks[0].id]="amt"; return roles; }
+  const last=ks.slice(-3);
+  if(last.length===2){
+    const [a,b]=last;
+    const rowsB=new Set(b.pts.map(p=>p.li));
+    const both=a.pts.filter(p=>rowsB.has(p.li)).length;
+    // amounts that sit next to another amount on most rows: left is the transaction, right is the balance
+    if(both>=a.rows*0.5){ roles[a.id]="amt"; roles[b.id]="bal"; }
+    else { roles[a.id]="out"; roles[b.id]="in"; }
+  }else{
+    roles[last[0].id]="out"; roles[last[1].id]="in"; roles[last[2].id]="bal";
+  }
+  return roles;
+}
+
+/* ---------- dates ---------- */
+function matchDate(text){
+  for(const d of DATE_RES){
+    const m=d.re.exec(text);
+    if(m) return {len:m[0].length,...d.f(m)};
+  }
+  return null;
+}
+function resolveOrder(lines){
+  if(settings.dateOrder!=="auto") return settings.dateOrder;
+  let dmy=0,mdy=0;
+  for(const l of lines){ const d=matchDate(l.cells[0].text); if(d&&d.a){ if(d.a>12) dmy++; if(d.b>12) mdy++; } }
+  return mdy>dmy?"mdy":"dmy";
+}
+function guessYear(lines){
+  const ys=[];
+  for(const l of lines) for(const c of l.cells){
+    let t=c.text;
+    for(let i=0;i<t.length;i++){
+      if(i>0&&/\w/.test(t[i-1])) continue;
+      const d=matchDate(t.slice(i));
+      if(!d||!d.y||d.y<1990||d.y>2100) continue;
+      // skip things like sort codes (00-00-00) that only look like dates
+      const ok=d.a!=null?(d.a>=1&&d.b>=1&&d.a<=31&&d.b<=31&&(d.a<=12||d.b<=12)):(d.mo>=1&&d.d>=1&&d.d<=31);
+      if(ok) ys.push(d.y);
+    }
+  }
+  return ys.length?Math.min(...ys):new Date().getFullYear();
+}
+
+/* ---------- credit cards ---------- */
+const isCard=f=>(f.type||f.typeGuess)==="card";
+function guessType(lines){
+  const all=lines.map(l=>l.cells.map(c=>c.text).join(" ")).join("\n");
+  return /minimum payment/i.test(all)&&/credit limit/i.test(all)?"card":"bank";
+}
+const isDR=raw=>/(DR|OD|D)$/i.test(raw.trim());
+// What you owe: positive unless the statement marks it as in credit.
+const owed=c=>c.money.marked&&!isDR(c.text)?-Math.abs(c.money.v):Math.abs(c.money.v);
+// Statements print spending as a plain number. Turn that into money out, and payments and refunds into money in.
+function cardAmount(m,desc,alreadySigned){
+  if(isDR(m.raw)) return -Math.abs(m.v);
+  if(alreadySigned) return m.v;
+  return m.marked||CARD_CREDIT.test(desc)?Math.abs(m.v):-Math.abs(m.v);
+}
+// Previous and new balance as printed, to check the transactions account for the difference.
+function cardBalances(lines){
+  let prev=null,next=null;
+  for(const l of lines){
+    const c=l.cells.find(c=>c.money); if(!c) continue;
+    const t=l.cells.filter(c=>!c.money).map(c=>c.text).join(" ");
+    if(prev==null&&/(previous|opening|last statement) balance|balance (from|on) (your )?(last|previous)/i.test(t)) prev=owed(c);
+    else if(next==null&&/(new|closing) balance/i.test(t)) next=owed(c);
+  }
+  return prev!=null&&next!=null?{prev,next}:null;
+}
+
+/* ---------- building transactions ---------- */
+function build(f){
+  const {lines,pageW}=f, roles=f.roles;
+  const order=resolveOrder(lines);
+  let year=f.year||f.yearGuess, lastMonth=0;
+  f.usesYearless=false;
+  const out=[], seq=[];
+  let cur=null;          // current date
+  let lastTxn=null, lastY=null, lastPage=null, lastH=10;
+  let pending=null;      // description lines waiting for their amount
+
+  // where descriptions usually start: just after the date on dated rows
+  const descXs=[];
+  for(const l of lines){
+    const d=matchDate(l.cells[0].text);
+    if(d&&l.cells[0].x0<pageW*0.4){
+      const rest=l.cells[0].text.slice(d.len).trim();
+      if(rest) descXs.push(l.cells[0].x0+ (l.cells[0].x1-l.cells[0].x0)*(d.len/l.cells[0].text.length));
+      else if(l.cells[1]&&!l.cells[1].money) descXs.push(l.cells[1].x0);
+    }
+  }
+  descXs.sort((a,b)=>a-b);
+  const descX=descXs.length?descXs[Math.floor(descXs.length/2)]:0;
+
+  // Some banks put the amount on the last line of a multi-line description. A dated line with
+  // no amount on it is the giveaway, so extra lines then belong to the row below.
+  let wrap=settings.wrap;
+  if(wrap==="auto"){
+    let dated=0,bare=0;
+    for(const l of lines){
+      const c=l.cells[0];
+      if(c.money||c.x0>=pageW*0.4||!matchDate(c.text)) continue;
+      const txt=l.cells.map(x=>x.text).join(" ");
+      if(BAL_LINE.test(txt)||TOTAL_LINE.test(txt)) continue;
+      dated++;
+      if(!l.cells.some(x=>x.money&&x.col!=null&&/^(out|in|amt)$/.test(roles[x.col]))) bare++;
+    }
+    wrap=bare>=2&&bare>=dated*0.1?"next":"prev";
+  }
+  f.wrap=wrap;
+
+  // If nearly every row with an amount has a date, undated amounts are summary figures, not transactions.
+  let moneyRows=0, datedMoney=0;
+  for(const l of lines){
+    if(!l.cells.some(x=>x.money&&x.col!=null&&/^(out|in|amt)$/.test(roles[x.col]))) continue;
+    moneyRows++;
+    if(l.cells[0].x0<pageW*0.4&&matchDate(l.cells[0].text)) datedMoney++;
+  }
+  const strictDates=moneyRows>=5&&datedMoney>=moneyRows*0.8;
+
+  // A few cards already print spending as negative; then the signs can be used as they are.
+  const card=isCard(f);
+  let plain=0, minus=0;
+  if(card) for(const l of lines){
+    if(!(l.cells[0].x0<pageW*0.4&&matchDate(l.cells[0].text))) continue;
+    for(const c of l.cells) if(c.money&&c.col!=null&&roles[c.col]==="amt"&&!isDR(c.text)) c.money.v<0?minus++:plain++;
+  }
+  const alreadySigned=minus>plain;
+  let lastCol=null;
+
+  const mkDate=d=>{
+    let day,mo;
+    if(d.a!=null){ [day,mo]=order==="mdy"?[d.b,d.a]:[d.a,d.b]; } else { day=d.d; mo=d.mo; }
+    if(!(mo>=1&&mo<=12&&day>=1&&day<=31)) return null;
+    let y=d.y;
+    if(y==null){
+      f.usesYearless=true;
+      if(lastMonth&&mo<lastMonth-5) year++;
+      y=year;
+    }else year=y;
+    lastMonth=mo;
+    return `${y}-${String(mo).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+  };
+
+  lines.forEach(l=>{
+    l.kind="skip";
+    if(l.header){ l.kind="header"; pending=null; lastTxn=null; return; }
+    const money=[], text=[]; let bal=null;
+    for(const c of l.cells){
+      const r=c.col!=null?roles[c.col]:null;
+      if(c.money&&(r==="out"||r==="in"||r==="amt")) money.push({r,v:c.money.v,raw:c.text,marked:c.money.marked});
+      else if(c.money&&r==="bal") bal=card?owed(c):c.money.v;
+      else text.push(c);
+    }
+    let txt=text.map(c=>c.text).join(" ");
+    let date=null;
+    if(text.length&&text[0].x0<pageW*0.4){
+      let d=matchDate(txt);
+      if(d){
+        date=mkDate(d);
+        if(date){
+          txt=txt.slice(d.len).trim();
+          const d2=matchDate(txt);           // posted date next to transaction date
+          if(d2){ txt=txt.slice(d2.len).trim(); }
+        }
+      }
+    }
+    const firstX=text.length?text[0].x0:Infinity;
+    const dy=l.y-lastY;
+    const near=lastPage===l.page&&lastCol===l.col&&lastY!=null&&dy>0&&dy<=Math.max(lastH,l.h)*2.4;
+
+    if(BAL_LINE.test(txt)){
+      l.kind="balance";
+      const v=bal!=null?bal:(money.length?money[money.length-1].v:null);
+      if(v!=null) seq.push({marker:true,balance:v});
+      if(date) cur=date;
+      pending=null; lastTxn=null; return;
+    }
+    if(TOTAL_LINE.test(txt)){ l.kind="skip"; pending=null; lastTxn=null; return; }
+    if(date) cur=date;
+
+    if(money.length&&strictDates&&!date&&!(pending&&pending.date)){ l.kind="skip"; pending=null; lastTxn=null; return; }
+    if(money.length&&cur){
+      let desc=txt;
+      if(pending&&(pending.date===null||!date)){ desc=(pending.text.join(" ")+" "+desc).trim(); }
+      let amount=0;
+      for(const m of money) amount+=m.r==="out"?-Math.abs(m.v):m.r==="in"?Math.abs(m.v):card?cardAmount(m,desc,alreadySigned):m.v;
+      const t={date:pending&&pending.date&&!date?pending.date:cur,desc,amount:round(amount),balance:bal,file:f.name,fid:f.id,page:l.page};
+      out.push(t); seq.push(t);
+      lastTxn=t; pending=null; l.kind="txn";
+      lastY=l.y; lastPage=l.page; lastH=l.h; lastCol=l.col;
+      return;
+    }
+    if(!cur||!txt){ return; }
+    if(date){
+      // a dated row with no amount: the amount comes on a later line
+      pending={date,text:[txt]}; l.kind="cont";
+    }else if(pending&&near){
+      pending.text.push(txt); l.kind="cont";
+    }else if(firstX>=descX-l.h*2){
+      if(wrap==="prev"&&lastTxn&&near){ lastTxn.desc=(lastTxn.desc+" "+txt).trim(); l.kind="cont"; }
+      else if(wrap==="next"&&(near||!lastTxn)){ pending={date:null,text:[txt]}; l.kind="cont"; }
+      else return;
+    }else return;
+    lastY=l.y; lastPage=l.page; lastH=l.h; lastCol=l.col;
+  });
+  f.order=order;
+  return {txns:out,seq};
+}
+const round=v=>Math.round(v*100)/100;
+
+// Running balance check. Statements can list newest first, so try both directions and keep the better one.
+// On a credit card the balance is what you owe, so it moves the opposite way to the amounts.
+function checkBalances(seq,card){
+  const run=list=>{
+    let last=null,acc=0,ok=0,bad=0; const res=new Map();
+    for(const s of list){
+      if(s.marker){ last=s.balance; acc=0; continue; }
+      acc+=card?-s.amount:s.amount;
+      if(s.balance==null) continue;
+      if(last!=null){ const good=Math.abs(last+acc-s.balance)<0.005; res.set(s,good); good?ok++:bad++; }
+      last=s.balance; acc=0;
+    }
+    return {ok,bad,res};
+  };
+  // newest-first statements read oldest-first when reversed (opening balance markers don't apply then)
+  const fwd=run(seq), rev=run([...seq].reverse().filter(s=>!s.marker));
+  return fwd.ok>=rev.ok?fwd:rev;
+}
+
+/* ---------- pipeline ---------- */
+async function addFiles(list){
+  for(const file of list){
+    if(!/\.pdf$/i.test(file.name)&&file.type!=="application/pdf") continue;
+    const f={id:nextId++,name:file.name,status:"reading",buf:await file.arrayBuffer()};
+    files.push(f);
+  }
+  renderFiles();
+  for(const f of files) if(f.status==="reading") await load(f);
+  rebuild(true);
+}
+
+async function load(f){
+  f.status="reading"; f.msg=""; renderFiles();
+  try{
+    const r=await readPdf(f);
+    f.lines=r.lines; f.pageW=r.pageW; f.pages=r.pages;
+    if(r.items<5){ f.status="warn"; f.msg="No text found. This looks like a scanned statement, which isn't supported yet."; f.lines=[]; }
+    else{
+      f.clusters=findClusters(f.lines,f.pageW);
+      const hdr=rolesFromHeader(f.lines,f.clusters);
+      f.fromHeader=!!hdr;
+      f.roles=hdr||guessRoles(f.lines,f.clusters);
+      f.yearGuess=guessYear(f.lines);
+      f.typeGuess=guessType(f.lines);
+      f.cardBal=cardBalances(f.lines);
+      if(!hdr) pickSwap(f);
+      f.status="ok";
+    }
+  }catch(e){
+    if(e&&e.name==="PasswordException"){
+      f.status="password"; f.msg=f.password?"That password didn't work.":"This PDF is password protected.";
+    }else{ f.status="bad"; f.msg="Couldn't read this PDF ("+(e&&e.message||e)+")."; console.error(e); }
+  }
+  renderFiles();
+}
+
+// Without headings, "paid out" and "paid in" could be either way round; the balance column settles it.
+function pickSwap(f){
+  const ids=Object.keys(f.roles);
+  const o=ids.find(i=>f.roles[i]==="out"), n=ids.find(i=>f.roles[i]==="in");
+  if(o==null||n==null||!ids.some(i=>f.roles[i]==="bal")) return;
+  const a=checkBalances(build(f).seq,isCard(f));
+  f.roles[o]="in"; f.roles[n]="out";
+  const b=checkBalances(build(f).seq,isCard(f));
+  if(b.ok<=a.ok){ f.roles[o]="out"; f.roles[n]="in"; }
+}
+
+let check={ok:0,bad:0,res:new Map()};
+// keep: reuse what's already been read, so edits survive adding or removing other files
+function rebuild(keep){
+  txns=[]; const seqs=[], blocks=[];
+  for(const f of files){
+    if(f.status!=="ok") continue;
+    if(!keep||!f.built) f.built=build(f);
+    const r=f.built;
+    blocks.push(r.txns); seqs.push([r.seq,isCard(f)]);
+    f.count=r.txns.length;
+  }
+  // combined statements go in date order; rows within each statement keep their printed order
+  const first=b=>b.map(t=>t.date).sort()[0]||"";
+  blocks.sort((a,b)=>first(a).localeCompare(first(b))).forEach(b=>txns.push(...b));
+  check={ok:0,bad:0,res:new Map()};
+  for(const [s,card] of seqs){ const c=checkBalances(s,card); check.ok+=c.ok; check.bad+=c.bad; c.res.forEach((v,k)=>check.res.set(k,v)); }
+  renderFiles(); renderSettings(); renderTable(); renderSummary(); renderLines();
+}
+
+/* ---------- rendering ---------- */
+function renderFiles(){
+  const ul=$("files");
+  ul.hidden=!files.length;
+  ul.innerHTML=files.map(f=>{
+    let st="";
+    if(f.status==="reading") st=`<span class="st">Reading…</span>`;
+    else if(f.status==="ok") st=`<span class="st">${f.pages} page${f.pages===1?"":"s"} · ${f.count??0} transaction${f.count===1?"":"s"}</span>`;
+    else if(f.status==="password") st=`<span class="st warn">${esc(f.msg)}</span>
+      <form data-id="${f.id}" class="pw"><input type="password" placeholder="PDF password" aria-label="Password for ${esc(f.name)}" autocomplete="off"><button type="submit" class="ghost">Open</button></form>`;
+    else st=`<span class="st ${f.status==="bad"?"bad":"warn"}">${esc(f.msg)}</span>`;
+    return `<li><span class="nm">${esc(f.name)}</span>${st}<button type="button" class="ghost x" data-rm="${f.id}" aria-label="Remove ${esc(f.name)}">Remove</button></li>`;
+  }).join("");
+}
+
+const ROLE_NAMES={out:"Paid out",in:"Paid in",amt:"Amount (+/−)",bal:"Balance",ignore:"Ignore"};
+function renderSettings(){
+  const ok=files.filter(f=>f.status==="ok");
+  $("settings").hidden=!ok.length;
+  $("dateOrder").value=settings.dateOrder; $("wrap").value=settings.wrap; $("outDate").value=settings.outDate;
+  $("colmaps").innerHTML=ok.map(f=>{
+    const cols=[...f.clusters].sort((a,b)=>a.x-b.x);
+    const head=`<div class="fname">${ok.length>1?esc(f.name)+": ":""}Amount columns ${f.fromHeader?"(from the statement's headings)":"(guessed, as there are no headings)"}</div>`;
+    const body=cols.length?`<div class="cols">${cols.map((k,i)=>`<label class="col">Column ${i+1}
+        <select data-f="${f.id}" data-col="${k.id}">${Object.entries(ROLE_NAMES).map(([v,n])=>`<option value="${v}"${f.roles[k.id]===v?" selected":""}>${n}</option>`).join("")}</select>
+        <span class="eg">${k.samples.map(esc).join(" · ")}</span></label>`).join("")}</div>`
+      :`<p class="msg">No columns of amounts were found in this file.</p>`;
+    const yr=f.usesYearless?`<label class="inline">Year for dates without one <input type="number" data-year="${f.id}" value="${f.year||f.yearGuess}" style="width:100px" min="1990" max="2100"></label>`:"";
+    const type=`<label class="inline">Statement type <select data-type="${f.id}"><option value="bank">Bank account</option><option value="card"${isCard(f)?" selected":""}>Credit card</option></select></label>`+
+      (isCard(f)?`<p class="note">Spending, fees and interest are shown as negative, and payments and refunds as positive.</p>`:"");
+    return head+type+body+yr;
+  }).join("");
+}
+
+function fmtMoney(v){ return v==null?"":v.toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmtDate(iso){
+  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||""); if(!m) return iso||"";
+  return settings.outDate==="uk"?`${m[3]}/${m[2]}/${m[1]}`:settings.outDate==="us"?`${m[2]}/${m[3]}/${m[1]}`:iso;
+}
+function renderTable(){
+  const any=files.some(f=>f.status==="ok");
+  $("results").hidden=!any;
+  const multi=files.filter(f=>f.status==="ok").length>1;
+  const hasBal=txns.some(t=>t.balance!=null);
+  if(!txns.length){ $("tbl").innerHTML=`<tbody><tr><td class="empty">No transactions found. Check the column settings above, or open “Show how each line of text was read”.</td></tr></tbody>`; return; }
+  $("tbl").innerHTML=`<thead><tr><th>Date</th><th>Description</th><th class="num">Amount</th>${hasBal?`<th class="num">Balance</th><th title="Balance check">✓</th>`:""}${multi?"<th>File</th>":""}<th><span class="sr">Delete</span></th></tr></thead><tbody>`+
+    txns.map((t,i)=>{
+      const c=check.res.get(t);
+      return `<tr data-i="${i}" class="${c===false?"badrow":""}"><td class="date" contenteditable="plaintext-only" data-k="date">${esc(fmtDate(t.date))}</td>`+
+        `<td class="desc" contenteditable="plaintext-only" data-k="desc">${esc(t.desc)}</td>`+
+        `<td class="num ${t.amount>0?"in":""}" contenteditable="plaintext-only" data-k="amount">${fmtMoney(t.amount)}</td>`+
+        (hasBal?`<td class="num">${fmtMoney(t.balance)}</td><td class="chk ${c===true?"ok":c===false?"no":""}">${c===true?"✓":c===false?"✗":""}</td>`:"")+
+        (multi?`<td class="src">${esc(t.file)} p${t.page}</td>`:"")+
+        `<td><button type="button" class="del" data-del="${i}" aria-label="Delete row">✕</button></td></tr>`;
+    }).join("")+"</tbody>";
+}
+
+function renderSummary(){
+  const el=$("summary");
+  el.hidden=!txns.length;
+  if(!txns.length) return;
+  const inn=txns.filter(t=>t.amount>0).reduce((s,t)=>s+t.amount,0);
+  const out=txns.filter(t=>t.amount<0).reduce((s,t)=>s-t.amount,0);
+  const dates=txns.map(t=>t.date).filter(d=>/^\d{4}-/.test(d)).sort();
+  const cells=[
+    ["",`Transactions`,txns.length.toLocaleString("en-GB"),dates.length?`${fmtDate(dates[0])} to ${fmtDate(dates[dates.length-1])}`:""],
+    ["","Paid in",fmtMoney(round(inn)),`${txns.filter(t=>t.amount>0).length} rows`],
+    ["","Paid out",fmtMoney(round(out)),`${txns.filter(t=>t.amount<0).length} rows`],
+    ["","Net",fmtMoney(round(inn-out)),""],
+  ];
+  // credit cards: previous balance + spending − payments should give the new balance (uses the edited rows)
+  const cards=files.filter(f=>f.status==="ok"&&isCard(f)&&f.cardBal).map(f=>{
+    const net=txns.filter(t=>t.fid===f.id).reduce((s,t)=>s+t.amount,0);
+    return {f,diff:round(f.cardBal.prev-net-f.cardBal.next)};
+  });
+  const wrong=cards.filter(c=>c.diff!==0);
+  const bad=check.bad+wrong.length, total=check.ok+check.bad+cards.length;
+  if(total) cells.push([bad?"bad":"good","Balance check",`${total-bad}/${total}`,bad?`${bad} ${bad===1?"doesn't":"don't"} add up`:"All balances add up"]);
+  el.innerHTML=cells.map(([c,k,v,s])=>`<div class="${c}"><span class="k">${k}</span><span class="v">${v}</span><span class="s">${s}</span></div>`).join("");
+  $("warnings").innerHTML=(check.bad?`<p class="msg bad">${check.bad} balance${check.bad===1?"":"s"} on the statement don't match the transactions. Look at rows marked ✗ and the ones just above them. If most rows are ✗, try swapping <i>Paid in</i> and <i>Paid out</i> under Amount columns.</p>`:"")+wrong.map(({f,diff})=>`<p class="msg bad">${cards.length>1?esc(f.name)+": ":""}The statement goes from ${fmtMoney(f.cardBal.prev)} to ${fmtMoney(f.cardBal.next)} owed, but these transactions are out by ${fmtMoney(Math.abs(diff))}. ${diff>0?`A refund or payment of ${fmtMoney(round(diff/2))} may be showing as spending, or a credit is missing.`:"Some spending may be missing, or be showing as a payment."}</p>`).join("");
+}
+
+function renderLines(){
+  if(!$("debug").open) return;
+  const parts=[];
+  for(const f of files){
+    if(f.status!=="ok") continue;
+    let pg=0, col;
+    parts.push(`<span class="pg">${esc(f.name)}</span>`);
+    for(const l of f.lines){
+      if(l.page!==pg||l.col!==col){ pg=l.page; col=l.col; parts.push(`<span class="pg">— page ${pg}${col?col===1?", left column":", right column":""} —</span>`); }
+      const t=l.cells.map(c=>c.col!=null&&f.roles[c.col]!=="ignore"?`<mark>${esc(c.text)}</mark>`:esc(c.text)).join("  ");
+      parts.push(`<span class="k ${l.kind}">${l.kind}</span>${t}`);
+    }
+  }
+  $("lines").innerHTML=parts.join("\n");
+}
+
+/* ---------- export ---------- */
+function rowsOut(){
+  const hasBal=txns.some(t=>t.balance!=null), multi=files.filter(f=>f.status==="ok").length>1;
+  const head=["Date","Description","Amount","Paid in","Paid out"].concat(hasBal?["Balance"]:[],multi?["File"]:[]);
+  const fx=v=>v==null?"":v.toFixed(2);
+  return [head,...txns.map(t=>[fmtDate(t.date),t.desc,fx(t.amount),t.amount>0?fx(t.amount):"",t.amount<0?fx(-t.amount):""]
+    .concat(hasBal?[fx(t.balance)]:[],multi?[t.file]:[]))];
+}
+function csvCell(s){ s=String(s); return /[",\n\r]/.test(s)||/^[=+\-@]/.test(s)&&isNaN(+s)?`"${(/^[=+\-@]/.test(s)&&isNaN(+s)?"'":"")+s.replace(/"/g,'""')}"`:s; }
+$("csv").addEventListener("click",()=>{
+  const csv=rowsOut().map(r=>r.map(csvCell).join(",")).join("\r\n");
+  const blob=new Blob(["﻿"+csv],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a");
+  const ok=files.filter(f=>f.status==="ok");
+  a.download=(ok.length===1?ok[0].name.replace(/\.pdf$/i,""):"statements")+".csv";
+  a.href=URL.createObjectURL(blob); a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+});
+$("copy").addEventListener("click",async()=>{
+  const tsv=rowsOut().map(r=>r.map(s=>String(s).replace(/[\t\n]/g," ")).join("\t")).join("\n");
+  try{ await navigator.clipboard.writeText(tsv); flash($("copy"),"Copied"); }catch(e){ flash($("copy"),"Couldn't copy"); }
+});
+function flash(b,t){ const o=b.textContent; b.textContent=t; setTimeout(()=>b.textContent=o,1500); }
+
+/* ---------- events ---------- */
+const drop=$("drop");
+$("pick").addEventListener("click",()=>$("file").click());
+$("file").addEventListener("change",e=>{ addFiles([...e.target.files]); e.target.value=""; });
+["dragenter","dragover"].forEach(t=>drop.addEventListener(t,e=>{ if([...e.dataTransfer.types].includes("Files")){ e.preventDefault(); drop.classList.add("over"); } }));
+["dragleave","drop"].forEach(t=>drop.addEventListener(t,e=>{ if(t==="dragleave"&&drop.contains(e.relatedTarget)) return; drop.classList.remove("over"); }));
+drop.addEventListener("drop",e=>{ e.preventDefault(); addFiles([...e.dataTransfer.files]); });
+// dropping a PDF anywhere else on the page shouldn't open it in the browser
+window.addEventListener("dragover",e=>e.preventDefault());
+window.addEventListener("drop",e=>{ e.preventDefault(); if(!drop.contains(e.target)) addFiles([...e.dataTransfer.files]); });
+
+$("files").addEventListener("click",e=>{
+  const id=+e.target.dataset.rm; if(!id) return;
+  files=files.filter(f=>f.id!==id); rebuild(true);
+});
+$("files").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const f=files.find(x=>x.id===+e.target.dataset.id);
+  f.password=e.target.querySelector("input").value;
+  await load(f); rebuild(true);
+});
+["dateOrder","wrap","outDate"].forEach(k=>$(k).addEventListener("change",e=>{ settings[k]=e.target.value; saveSettings(); rebuild(); }));
+$("colmaps").addEventListener("change",e=>{
+  const s=e.target;
+  if(s.dataset.col!=null){ files.find(f=>f.id===+s.dataset.f).roles[s.dataset.col]=s.value; rebuild(); }
+  if(s.dataset.type){ files.find(f=>f.id===+s.dataset.type).type=s.value; rebuild(); }
+  if(s.dataset.year){ const v=+s.value; files.find(f=>f.id===+s.dataset.year).year=v>1990&&v<2100?v:null; rebuild(); }
+});
+$("debug").addEventListener("toggle",renderLines);
+
+$("tbl").addEventListener("click",e=>{
+  const i=e.target.dataset.del; if(i==null) return;
+  const [t]=txns.splice(+i,1), b=files.find(f=>f.id===t.fid).built;
+  b.txns=b.txns.filter(x=>x!==t);
+  renderTable(); renderSummary();
+});
+$("tbl").addEventListener("focusout",e=>{
+  const td=e.target, k=td.dataset&&td.dataset.k; if(!k) return;
+  const t=txns[+td.closest("tr").dataset.i], v=td.textContent.trim();
+  if(k==="desc") t.desc=v;
+  else if(k==="date"){
+    const d=matchDate(v);
+    if(d){
+      let day,mo,y=d.y??(t.date||"").slice(0,4);
+      if(d.a!=null){ [day,mo]=settings.outDate==="us"?[d.b,d.a]:[d.a,d.b]; } else { day=d.d; mo=d.mo; }
+      t.date=`${y}-${String(mo).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+    }else t.date=v;
+    td.textContent=fmtDate(t.date);
+  }else if(k==="amount"){
+    const m=parseMoney(v)||(isFinite(parseFloat(v))?{v:parseFloat(v)}:null);
+    if(m) t.amount=round(m.v);
+    td.textContent=fmtMoney(t.amount); td.classList.toggle("in",t.amount>0);
+    renderSummary();
+  }
+});
+$("tbl").addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.dataset.k){ e.preventDefault(); e.target.blur(); } });
+
+// exposed for testing from the console
+window.statementExtractor={addFiles,get txns(){return txns;},get files(){return files;}};
+</script>
+</body>
+</html>
