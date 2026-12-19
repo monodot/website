@@ -1,0 +1,12 @@
+#!/bin/sh
+# Serve the site locally with the Ruby toolchain used to install vendor/bundle.
+# Load chruby directly so this works in non-interactive/login shells (e.g. Rex panes)
+# where ~/.zshrc isn't sourced.
+# Note: .ruby-version is kept at 3.2.2 for Cloudflare Pages builds.
+
+if [ -f /opt/homebrew/opt/chruby/share/chruby/chruby.sh ]; then
+  . /opt/homebrew/opt/chruby/share/chruby/chruby.sh
+  chruby ruby-3.4.1
+fi
+
+exec bundle exec jekyll serve --livereload "$@"

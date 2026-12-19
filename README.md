@@ -12,5 +12,8 @@ bundle install
 Then serve:
 
 ```sh
-bundle exec jekyll serve --livereload
+./bin/serve
 ```
+
+(`bin/serve` activates the local Ruby toolchain via chruby before running
+`bundle exec jekyll serve --livereload`; pass Jekyll options through if needed.)
