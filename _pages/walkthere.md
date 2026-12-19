@@ -8,6 +8,8 @@ lede: Walk to where you're going by distance and bearing — not turn-by-turn di
 store_url: https://apps.apple.com/gb/app/walkthere/id6758466851
 phone_image: /assets/img/walkthere-phone.webp
 phone_alt: WalkThere app showing a walking direction dial and 1.1 miles to The Regent's Park
+watch_image: /assets/img/walkthere-watch.webp
+watch_alt: WalkThere Apple Watch app showing a direction arrow, 1.9 km and an ETA
 application_category: NavigationApplication
 operating_system: iOS, watchOS
 steps:

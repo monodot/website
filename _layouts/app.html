@@ -18,8 +18,15 @@ layout: default
 
     {% if page.phone_image %}
     <div class="hero-visual">
-      <div class="phone">
-        <img src="{{ page.phone_image | relative_url }}" alt="{{ page.phone_alt | default: page.title }}">
+      <div class="devices">
+        <div class="phone">
+          <img src="{{ page.phone_image | relative_url }}" alt="{{ page.phone_alt | default: page.title }}">
+        </div>
+        {% if page.watch_image %}
+        <div class="watch">
+          <img src="{{ page.watch_image | relative_url }}" alt="{{ page.watch_alt | default: page.title }}">
+        </div>
+        {% endif %}
       </div>
     </div>
     {% endif %}
