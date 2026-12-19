@@ -4,6 +4,8 @@ permalink: /_redirects
 ---
 
 /projects/retirement-planner/ /projects/pension-calculator/
+/links/ /about/ 301
+/links /about/ 301
 
 # "Just ship" was published as a post, then moved into the notes section
 /just-ship/ /notes/just-ship/ 301
