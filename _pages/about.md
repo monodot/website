@@ -27,6 +27,14 @@ This site is made with [Jekyll](https://jekyllrb.com/).
 
 PS. **Why monodot?** Because it's an anagram of the first 7 letters of my name.
 
+## Contact
+
+You can contact me:
+
+- by email, using _my first name_ @monodot.co.uk
+- on [LinkedIn](https://uk.linkedin.com/in/tomint)
+- on [YouTube](https://www.youtube.com/@tomdxyz)
+
 ## Links
 
 Here are some links, apps and resources that I like and use on a regular basis. I hope you like them too!
