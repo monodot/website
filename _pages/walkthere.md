@@ -6,8 +6,8 @@ description: WalkThere is an iPhone and Apple Watch app that guides you to a des
 eyebrow: iPhone & Apple Watch app
 lede: Walk to where you're going by distance and bearing — not turn-by-turn directions. Set your destination, hit the button, and enjoy the walk.
 store_url: https://apps.apple.com/gb/app/walkthere/id6758466851
-phone_image: /assets/img/walkthere.svg
-phone_alt: WalkThere app placeholder screenshot showing a walking direction and distance
+phone_image: /assets/img/walkthere-phone.webp
+phone_alt: WalkThere app showing a walking direction dial and 1.1 miles to The Regent's Park
 application_category: NavigationApplication
 operating_system: iOS, watchOS
 steps:
