@@ -1,0 +1,38 @@
+---
+layout: default
+---
+
+<main class="container narrow">
+  <article class="entry entry--page work">
+    <header class="entry-header">
+      {% if page.eyebrow %}
+      <p class="entry-meta"><span class="entry-kind">{{ page.eyebrow }}</span></p>
+      {% endif %}
+      <h1>{{ page.title }}</h1>
+      {% if page.lede %}
+      <p class="work-lede">{{ page.lede }}</p>
+      {% endif %}
+    </header>
+
+    <div class="prose">
+      {{ content }}
+    </div>
+  </article>
+</main>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": {{ site.author | jsonify }},
+  "jobTitle": "Staff Field Engineer",
+  "worksFor": {
+    "@type": "Organization",
+    "name": "Grafana Labs",
+    "url": "https://grafana.com"
+  },
+  "url": {{ page.url | absolute_url | jsonify }},
+  {% if site.email %}"email": {{ site.email | prepend: "mailto:" | jsonify }},{% endif %}
+  "sameAs": {{ site.social.links | jsonify }}
+}
+</script>

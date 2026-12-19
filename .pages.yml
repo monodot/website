@@ -46,7 +46,7 @@ content:
       sort: [ title ]
     fields:
       - { name: title, label: Title, type: string, required: true }
-      - { name: layout, label: Layout, type: string, options: { values: [ { value: home, label: home }, { value: page, label: page }, { value: posts, label: posts }, { value: projects, label: projects }, { value: photos, label: photos }, { value: notes, label: notes }, { value: app, label: app } ] } }
+      - { name: layout, label: Layout, type: string, options: { values: [ { value: home, label: home }, { value: page, label: page }, { value: posts, label: posts }, { value: projects, label: projects }, { value: photos, label: photos }, { value: notes, label: notes }, { value: app, label: app }, { value: work, label: work } ] } }
       - { name: body, label: Body, type: rich-text }
       - { name: permalink, label: Permalink, type: string, description: "If not specified, the filename will be used as the permalink." }
   - name: projects

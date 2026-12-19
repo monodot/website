@@ -1,14 +1,17 @@
 # main links
 main:
+  - title: "Work"
+    url: /work/
+    weight: 1
   - title: "Projects"
     url: /projects/
-    weight: 1
+    weight: 2
   - title: "Writing"
     url: /writing/
-    weight: 2
+    weight: 3
   - title: "Photos"
     url: /photos/
-    weight: 3
+    weight: 4
   - title: "About"
     url: /about/
-    weight: 4
+    weight: 5

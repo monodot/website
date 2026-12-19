@@ -22,6 +22,7 @@
 
 ## About
 
+- [Work](https://monodot.co.uk/work/): Professional overview, experience, expertise, talks and contact.
 - [About](https://monodot.co.uk/about/): Bio, contact details and links.
 - [Now](https://monodot.co.uk/now/): What I'm doing now.
 - [Photos](https://monodot.co.uk/photos/): Favourite photos.
