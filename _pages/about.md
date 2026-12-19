@@ -76,3 +76,5 @@ Blogs and sites from my friends, which you should go and visit!
 [susan]: https://dothemathsthing.com/
 [tefliberia]: https://www.tefl-iberia.com
 [uptimerobot]: https://uptimerobot.com
+
+[See what I'm doing now →](/now/)
