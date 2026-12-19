@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ page.lang | default: 'en-GB' }}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -10,36 +10,32 @@
     {%- seo -%}
   </head>
   <body class="layout-{{ page.layout }}">
-    <header>
-      <div class="container">
-        <nav>
-          <ul>
-            <li>
-              <a href="{{ "/" | relative_url }}"><strong>{{ site.title }}</strong></a>
-            </li>
-          </ul>
-          <ul>
-            {% for link in site.data.navigation.main %}
-            <li>
-              <a href="{{ link.url | relative_url }}" rel="permalink" class="secondary">{{ link.title }}</a>
-            </li>
-            {% endfor %}
-          </ul>
-        </nav>
-      </div>
+    <header class="site-header container">
+      <a class="site-name" href="{{ '/' | relative_url }}">{{ site.title }}</a>
+      <nav aria-label="Main navigation">
+        <ul class="nav">
+          {% for link in site.data.navigation.main %}
+          <li>
+            <a href="{{ link.url | relative_url }}"{% if page.url == link.url %} aria-current="page"{% endif %}>{{ link.title }}</a>
+          </li>
+          {% endfor %}
+        </ul>
+      </nav>
     </header>
-    <main class="container">
 
+    <main id="main">
       {{ content }}
-
     </main>
-    <footer>
-      <div class="container">
-        <section></section>
-        <section>
-          <p>{{ site.footer.copyright }}</p>
-        </section>
-      </div>
+
+    <footer class="site-footer container narrow">
+      <p>
+        <a href="mailto:{{ site.email }}">Email</a>
+        <a href="https://github.com/{{ site.github_username }}">GitHub</a>
+        <a href="{{ '/feed.xml' | relative_url }}">RSS</a>
+        <a href="{{ '/now/' | relative_url }}">Now</a>
+        <a href="{{ '/links/' | relative_url }}">Links</a>
+        <a href="{{ '/contact/' | relative_url }}">Contact</a>
+      </p>
     </footer>
   </body>
 </html>

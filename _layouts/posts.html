@@ -1,0 +1,24 @@
+---
+layout: default
+---
+
+  <section class="container narrow intro">
+    <h1>{{ page.title }}</h1>
+    {{ content }}
+  </section>
+
+  {% assign all_writing = site.posts | concat: site.notes | sort: "date" | reverse %}
+  {% assign year_groups = all_writing | group_by_exp: "item", "item.date | date: '%Y'" %}
+  {% for group in year_groups %}
+  <section class="container narrow year-group" aria-labelledby="year-{{ group.name }}">
+    <header class="section-header">
+      <h2 id="year-{{ group.name }}">{{ group.name }}</h2>
+    </header>
+    <ul class="feed">
+      {% for item in group.items %}
+        {% include writing-row.html item=item %}
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+

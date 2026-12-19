@@ -1,0 +1,118 @@
+---
+layout: default
+---
+
+  <section class="container hero">
+    <div class="hero-copy">
+      {% if page.eyebrow %}<p class="eyebrow">{{ page.eyebrow }}</p>{% endif %}
+      <h1>{{ page.title }}</h1>
+      {% if page.lede %}<p class="hero-lede">{{ page.lede }}</p>{% endif %}
+      {% if page.store_url %}
+      <p class="hero-cta">
+        <a class="button" href="{{ page.store_url }}">
+          Download on the App Store <span aria-hidden="true">&#8599;</span>
+        </a>
+      </p>
+      {% endif %}
+    </div>
+
+    {% if page.phone_image %}
+    <div class="hero-visual">
+      <div class="phone">
+        <img src="{{ page.phone_image | relative_url }}" alt="{{ page.phone_alt | default: page.title }}">
+      </div>
+    </div>
+    {% endif %}
+  </section>
+
+  {% if page.steps and page.steps.size > 0 %}
+  <section class="container section" aria-labelledby="how-it-works">
+    <header class="section-header">
+      <h2 id="how-it-works">How it works</h2>
+    </header>
+    <ol class="steps">
+      {% for step in page.steps %}
+      <li class="step">
+        <span class="step-number">0{{ forloop.index }}</span>
+        <h3>{{ step.title }}</h3>
+        <p>{{ step.text }}</p>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endif %}
+
+  {% if page.features and page.features.size > 0 %}
+  <section class="container section" aria-labelledby="why-{{ page.title | slugify }}">
+    <header class="section-header">
+      <h2 id="why-{{ page.title | slugify }}">Why {{ page.title }}</h2>
+    </header>
+    <div class="feature-grid">
+      {% for feature in page.features %}
+      <article class="feature">
+        <h3>{{ feature.title }}</h3>
+        <p>{{ feature.text }}</p>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if page.faq and page.faq.size > 0 %}
+  <section class="container narrow section" aria-labelledby="faq">
+    <header class="section-header">
+      <h2 id="faq">Questions</h2>
+    </header>
+    <div class="faq">
+      {% for item in page.faq %}
+      <article class="faq-item">
+        <h3>{{ item.q }}</h3>
+        <p>{{ item.a }}</p>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="container narrow section more-projects">
+    <p>More things I've made: <a href="{{ '/projects/' | relative_url }}">browse all projects</a>.</p>
+  </section>
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": {{ page.title | jsonify }},
+  "description": {{ page.description | default: page.lede | jsonify }},
+  "url": {{ page.url | absolute_url | jsonify }},
+  {% if page.store_url %}"downloadUrl": {{ page.store_url | jsonify }},{% endif %}
+  "applicationCategory": {{ page.application_category | default: "NavigationApplication" | jsonify }},
+  "operatingSystem": {{ page.operating_system | default: "iOS, watchOS" | jsonify }},
+  "author": {
+    "@type": "Person",
+    "name": {{ site.author | jsonify }},
+    "url": {{ site.url | jsonify }}
+  }
+}
+</script>
+{% if page.faq and page.faq.size > 0 %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {% for item in page.faq %}
+    {
+      "@type": "Question",
+      "name": {{ item.q | jsonify }},
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": {{ item.a | strip_html | jsonify }}
+      }
+    }{% unless forloop.last %},{% endunless %}
+    {% endfor %}
+  ]
+}
+</script>
+{% endif %}

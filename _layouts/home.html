@@ -2,62 +2,57 @@
 layout: default
 ---
 
-<section class="page-block">
-    <div class="intro-box">
-      <div class="intro-content">
-        <img src="{{ site.avatar | default: '/assets/img/default-avatar.jpg' | relative_url }}" alt="{{ site.title }}'s avatar" />
-        <div class="intro-text">
-          <h1>{{ page.title }}</h1>
-          {{ content }}
-        </div>
-      </div>
-    </div>
+<section class="container narrow intro">
+  <h1>{{ page.hero_title | default: page.title }}</h1>
+  {{ content }}
 </section>
 
-{% if site.data.projects.projects.size > 0 %}
-<section class="page-block recent-posts">
-  <h2>Things I've made</h2>
+{% assign featured = site.data.projects.projects | where: "featured", true %}
+{% if featured.size == 0 %}
+  {% assign featured = site.data.projects.projects | slice: 0, 6 %}
+{% endif %}
+{% if featured.size > 0 %}
+<section id="projects" class="container narrow section">
+  <header class="section-header">
+    <h2>Things I've made</h2>
+    <a class="section-link" href="{{ '/projects/' | relative_url }}">All projects &rarr;</a>
+  </header>
 
-  <ul>
-    {% for p in site.data.projects.projects limit: 4 %}
-    <li>
-      <a href="{{ p.url }}">{{ p.title }}</a>
-      <small>{{ p.section }}</small>
-    </li>
+  <ul class="project-list">
+    {% for project in featured %}
+    <li>{% include project-row.html project=project show_meta=true %}</li>
     {% endfor %}
   </ul>
-
-  <p><a href="{{ '/projects/' | relative_url }}">All projects &rarr;</a></p>
 </section>
 {% endif %}
 
-{% if site.notes.size > 0 %}
-<section class="page-block recent-posts">
-  <h2>Recent notes</h2>
+{% assign all_writing = site.posts | concat: site.notes | sort: "date" | reverse %}
+{% if all_writing.size > 0 %}
+<section id="writing" class="container narrow section">
+  <header class="section-header">
+    <h2>Writing</h2>
+    <a class="section-link" href="{{ '/writing/' | relative_url }}">All writing &rarr;</a>
+  </header>
 
-  <ul>
-    {% assign recent_notes = site.notes | sort: 'date' | reverse %}
-    {% for note in recent_notes limit: 5 %}
-    <li>
-      <a href="{{ note.url | relative_url }}">{{ note.title | default: note.content | strip_html | truncate: 70 }}</a>
-      <small>{{ note.date | date: "%B %d, %Y" }}</small>
-    </li>
+  <ul class="feed">
+    {% for item in all_writing limit: 5 %}
+      {% include writing-row.html item=item %}
     {% endfor %}
   </ul>
-
-  <p><a href="{{ '/notes/' | relative_url }}">All notes &rarr;</a></p>
+  <p class="section-footnote">
+    <a href="{{ '/notes/' | relative_url }}">Notes</a> are short snippets; <a href="{{ '/writing/' | relative_url }}">longer pieces</a> live on the blog.
+  </p>
 </section>
 {% endif %}
 
-<section class="page-block recent-posts">
-    <h2>All posts</h2>
+{% assign photos = site.data.photos.photos %}
+{% if photos and photos.size > 0 %}
+<section id="photos" class="container section">
+  <header class="section-header">
+    <h2>Photos</h2>
+    <a class="section-link" href="{{ '/photos/' | relative_url }}">More photos &rarr;</a>
+  </header>
 
-    <ul>
-      {% for post in site.posts %}
-      <li>
-        <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
-        <small>{{ post.date | date: "%B %d, %Y" }}</small>
-      </li>
-      {% endfor %}
-    </ul>
+  {% include photo-grid.html photos=photos limit=6 %}
 </section>
+{% endif %}

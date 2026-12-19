@@ -1,0 +1,5 @@
+<li class="feed-item">
+  <a class="feed-title" href="{{ include.item.url | relative_url }}">{{ include.item.title | default: include.item.content | strip_html | normalize_whitespace | truncate: 60 }}</a>
+  <span class="feed-dots" aria-hidden="true"></span>
+  <time class="feed-date" datetime="{{ include.item.date | date_to_xmlschema }}">{{ include.item.date | date: "%d %b %Y" }}</time>
+</li>

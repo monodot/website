@@ -2,16 +2,27 @@
 layout: default
 ---
 
-<div class="prose">
-    <article itemscope itemtype="http://schema.org/CreativeWork">
-        <header>
-            <h1 itemprop="headline">{{ page.title | markdownify | remove: "<p>" | remove: "</p>" }}</h1>
-            {%- if page.image %}
-            <figure class="lead-image">
-                <img itemprop="image" src="{{ page.image.path | default: page.image | relative_url }}" alt="{{ page.image_alt | default: page.image.alt | escape }}">
-            </figure>
-            {%- endif %}
-        </header>
-        {{ content }}
-    </article>
+<div class="container narrow">
+  <article class="entry entry--post" itemscope itemtype="http://schema.org/CreativeWork">
+    <header class="entry-header">
+      <p class="entry-meta">
+        <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%-d %B %Y" }}</time>
+      </p>
+      <h1 itemprop="headline">{{ page.title | markdownify | remove: "<p>" | remove: "</p>" }}</h1>
+    </header>
+
+    {%- if page.image %}
+    <figure class="lead-image">
+      <img itemprop="image" src="{{ page.image.path | default: page.image | relative_url }}" alt="{{ page.image_alt | default: page.image.alt | escape }}">
+    </figure>
+    {%- endif %}
+
+    <div class="prose">
+      {{ content }}
+    </div>
+
+    <footer class="entry-footer">
+      <a href="{{ '/writing/' | relative_url }}">&larr; All writing</a>
+    </footer>
+  </article>
 </div>

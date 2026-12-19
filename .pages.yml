@@ -46,7 +46,7 @@ content:
       sort: [ title ]
     fields:
       - { name: title, label: Title, type: string, required: true }
-      - { name: layout, label: Layout, type: string, options: { values: [ { value: page, label: page }] } }
+      - { name: layout, label: Layout, type: string, options: { values: [ { value: home, label: home }, { value: page, label: page }, { value: posts, label: posts }, { value: projects, label: projects }, { value: photos, label: photos }, { value: notes, label: notes }, { value: app, label: app } ] } }
       - { name: body, label: Body, type: rich-text }
       - { name: permalink, label: Permalink, type: string, description: "If not specified, the filename will be used as the permalink." }
   - name: projects
@@ -65,11 +65,29 @@ content:
         fields:
           - { name: title, label: Title, type: string, required: true }
           - { name: section, label: Section, type: string, options: { values: [ { value: "iOS Apps", label: "iOS Apps" }, { value: "Web Apps", label: "Web Apps" }, { value: "Web Tools", label: "Web Tools" } ] }, description: "Projects with the same section are grouped under one heading, in the order they appear in this list." }
+          - { name: icon, label: Icon path, type: string, description: "Path under /assets/img/icons/ (or an absolute URL)." }
+          - { name: summary, label: Summary, type: string, description: "Short one-line description shown in project rows." }
+          - { name: featured, label: Featured on homepage, type: boolean }
           - { name: description, label: Description, type: text }
           - { name: url, label: Link URL, type: string, description: "App Store URL, or the page URL for web tools (e.g. /projects/pension-calculator/)." }
+          - { name: landing_url, label: Landing page URL, type: string, description: "Optional. If set, this is linked from the project list instead of url." }
           - { name: link_text, label: Link text, type: string, description: "e.g. View on the App Store" }
           - { name: extra_label, label: Extra link label, type: string, description: "Optional secondary link, e.g. a YouTube video." }
           - { name: extra_url, label: Extra link URL, type: string }
+  - name: photos
+    label: Photos
+    type: file
+    path: _data/photos.yml
+    fields:
+      - name: photos
+        label: Photos
+        type: object
+        list: true
+        fields:
+          - { name: src, label: Image path, type: string, required: true }
+          - { name: alt, label: Alt text, type: string }
+          - { name: caption, label: Caption, type: string }
+          - { name: date, label: Date, type: date }
   - name: config
     label: Site configuration
     path: _config.yml

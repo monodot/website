@@ -1,0 +1,29 @@
+---
+layout: default
+---
+
+  <section class="container narrow intro">
+    <h1>{{ page.title }}</h1>
+    {% if site.data.projects.intro %}
+      {{ site.data.projects.intro | markdownify }}
+    {% else %}
+      {{ content }}
+    {% endif %}
+  </section>
+
+  {% assign sections = site.data.projects.projects | map: "section" | uniq %}
+  {% for section in sections %}
+  <section class="container narrow project-group" aria-labelledby="{{ section | slugify }}">
+    <header class="section-header">
+      <h2 id="{{ section | slugify }}">{{ section }}</h2>
+    </header>
+    <ul class="project-list project-list--index">
+      {% for project in site.data.projects.projects %}
+        {% if project.section == section %}
+        <li>{% include project-row.html project=project long=true %}</li>
+        {% endif %}
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+

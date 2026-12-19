@@ -1,21 +1,14 @@
 # main links
 main:
-  - title: "Notes"
-    url: /notes/
-    weight: 1
-  - title: "Now"
-    url: /now/
-    weight: 2
   - title: "Projects"
     url: /projects/
+    weight: 1
+  - title: "Writing"
+    url: /writing/
+    weight: 2
+  - title: "Photos"
+    url: /photos/
     weight: 3
   - title: "About"
     url: /about/
     weight: 4
-  - title: "Links"
-    url: /links/
-    weight: 5
-  - title: "Contact"
-    url: /contact/
-    weight: 6
-

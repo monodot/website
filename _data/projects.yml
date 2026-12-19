@@ -4,14 +4,20 @@ intro: Here are some things that I've made. Some are iOS apps that you can
 projects:
   - title: Basic Countdown Timer
     section: iOS Apps
+    icon: /assets/img/icons/basic-countdown-timer.svg
+    summary: A timer that counts down to a set time.
+    featured: true
     description: A timer that counts down to a set time. Useful when you need to
       leave the house on time, get the kids to school on time, or just do
       anything on time! [You can watch the story behind this app on my YouTube
       channel](https://www.youtube.com/watch?v=O9BvU7b_4zo)
     url: https://apps.apple.com/gb/app/basic-countdown-timer/id6692619076
     link_text: View on the App Store
-  - title: Nice Move - Quick Workouts
+  - title: Nice Move
     section: iOS Apps
+    icon: /assets/img/icons/nice-move.svg
+    summary: Quick callisthenics workouts for outdoors.
+    featured: true
     description: An app for you if you've got access to an outdoor gym or bars
       nearby and you just want to move around, in a quick workout, based around
       callisthenics or bodyweight exercises. Syncs a predefined workout to an
@@ -20,6 +26,10 @@ projects:
     link_text: View on the App Store
   - title: WalkThere
     section: iOS Apps
+    icon: /assets/img/icons/walkthere.svg
+    summary: Walk to a destination by distance and bearing.
+    featured: true
+    landing_url: /projects/walkthere/
     description: An app for guiding you to a destination just by distance and
       bearing. This app is for you if you like walking in cities, but you don't
       like painful turn-by-turn navigation. Just set your destination, and hit
@@ -29,11 +39,17 @@ projects:
     link_text: View on the App Store
   - title: Apoll
     section: Web Apps
+    icon: /assets/img/icons/apoll.svg
+    summary: A simple audience Q&A app. Free.
+    featured: true
     description: A simple audience Q&A app. A boring app, done well. Free.
     url: https://apoll.app
     link_text: Open Apoll
   - title: Pension Calculator
     section: Web Tools
+    icon: /assets/img/icons/pension-calculator.svg
+    summary: Private, browser-only pension calculator.
+    featured: true
     description: "This is a private, web-based pension calculator (in £). It was
       built to answer the questions I wanted to know, like: how much money do I
       need to retire? What age can I retire at? What income could a pension pot
@@ -43,6 +59,9 @@ projects:
     link_text: Open the Pension Calculator
   - title: Live Curtain
     section: Web Tools
+    icon: /assets/img/icons/live-curtain.svg
+    summary: Full-screen countdown curtain for calls.
+    featured: true
     description: A full-screen countdown "curtain" for your Zoom calls. Built for
       people who run online meetings and workshops and want a nice screen to
       show your audience before you get started, or to count down an activity.
@@ -50,6 +69,8 @@ projects:
     link_text: Open Live Curtain
   - title: Manikure
     section: Web Tools
+    icon: /assets/img/icons/manikure.svg
+    summary: Manifest editor for Kubernetes objects, in your browser.
     description: "Manifest editor for Kubernetes objects, in your browser. Ideal for
       beginners who are just learning Kubernetes. You can create Services,
       Deployments, and Ingresses, or pick from a couple of quickstart templates,
@@ -60,6 +81,8 @@ projects:
     extra_url: https://github.com/monodot/manikure
   - title: Capital Gains Tax calculator
     section: Web Tools
+    icon: /assets/img/icons/cgt-calculator.svg
+    summary: Estimate Capital Gains Tax on investments outside an ISA.
     description: "A calculator created with Claude to estimate Capital Gains Tax
       due on investments that are outside an ISA (e.g. an investment account).
       Matches buy/sell transactions using the HMRC rules. All completely private."
@@ -67,6 +90,8 @@ projects:
     link_text: Open the CGT Calculator
   - title: Income Tax Calculator
     section: Web Tools
+    icon: /assets/img/icons/income-tax-calculator.svg
+    summary: UK income tax, NI and student loan calculator.
     description: "A calculator for UK income tax, National Insurance and student
       loan repayments on a salary, for the 2026/27 tax year. Shows the effect of
       salary sacrifice and SIPP contributions. Built with Claude, and completely private."
@@ -74,6 +99,8 @@ projects:
     link_text: Open the Income Tax Calculator
   - title: Collage Maker
     section: Web Tools
+    icon: /assets/img/icons/collage-maker.svg
+    summary: Make halftone and dithered collages in your browser.
     description: "This is the tool I use to create some of the images on this site.
       Paste an image, add shapes, tweak grain and then export with compression.
       Built with Claude, completely private."
@@ -81,6 +108,8 @@ projects:
     link_text: Open Collage Maker
   - title: Data Rate Converter
     section: Web Tools
+    icon: /assets/img/icons/data-rate-converter.svg
+    summary: Convert data transfer rates per second to per day or month.
     description: "Convert a data transfer rate per second (e.g. MB/s) into how much
       that adds up to per day or per month, or work backwards from a monthly
       allowance to a per-second rate. Built with Claude, completely private."
@@ -88,6 +117,8 @@ projects:
     link_text: Open the Data Rate Converter
   - title: Caption Studio
     section: Web Tools
+    icon: /assets/img/icons/caption-studio.png
+    summary: Burn captions into a video and export an MP4.
     description: "Add burned-in captions to a video and export it as an MP4. Works
       on your phone and can be installed as an app (PWA). Built with Claude,
       completely private."
@@ -95,6 +126,8 @@ projects:
     link_text: Open Caption Studio
   - title: Statement Data Extractor
     section: Web Tools
+    icon: /assets/img/icons/statement-extractor.svg
+    summary: Turn bank statement PDFs into a list of transactions.
     description: "Turn bank or credit card statement PDFs into a list of
       transactions you can download as CSV or paste into a spreadsheet. Checks
       its work against the balances printed on the statement. Built with Claude,

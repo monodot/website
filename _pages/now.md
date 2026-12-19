@@ -1,4 +1,4 @@
-_---
+---
 title: What I'm doing now
 layout: page
 subtitle: Inspired by Derek Sivers's Now page movement

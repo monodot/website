@@ -1,0 +1,18 @@
+{% assign p = include.project %}
+{% assign href = p.landing_url | default: p.url %}
+{% assign icon = p.icon | default: '/assets/img/icons/default.svg' %}
+<a class="project-row" href="{% if href contains '://' %}{{ href }}{% else %}{{ href | relative_url }}{% endif %}">
+  <img class="project-icon" src="{% if icon contains '://' %}{{ icon }}{% else %}{{ icon | relative_url }}{% endif %}" alt="" width="40" height="40" loading="lazy">
+  <span class="project-main">
+    <span class="project-title">{{ p.title }}</span>
+    <span class="project-desc">
+      {%- if include.long and p.description -%}
+        {{ p.description | markdownify | strip_html | normalize_whitespace }}
+      {%- else -%}
+        {{ p.summary | default: p.description | strip_html | truncate: 120 }}
+      {%- endif -%}
+    </span>
+  </span>
+  {% if include.show_meta %}<span class="project-meta">{{ p.section }}</span>{% endif %}
+  <span class="project-arrow" aria-hidden="true">&#8599;</span>
+</a>
