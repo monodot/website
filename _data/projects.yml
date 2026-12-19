@@ -39,7 +39,6 @@ projects:
     link_text: View on the App Store
   - title: Apoll
     section: Web Apps
-    icon: /assets/img/icons/apoll.svg
     summary: A simple audience Q&A app. Free.
     featured: true
     description: A simple audience Q&A app. A boring app, done well. Free.
@@ -59,7 +58,6 @@ projects:
     link_text: Open the Pension Calculator
   - title: Live Curtain
     section: Web Tools
-    icon: /assets/img/icons/live-curtain.svg
     summary: Full-screen countdown curtain for calls.
     featured: true
     description: A full-screen countdown "curtain" for your Zoom calls. Built for
