@@ -1,11 +1,70 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!--
+    Web version of the WalkThere app icon, composed from the layers in
+    WalkThere/AppIcon.icon: dark green gradient background, dial ticks,
+    green beam/halo, facing caret and destination marker.
+    Glass/blur effects are omitted so it stays crisp at 40px.
+  -->
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#f59e0b"/>
-      <stop offset="1" stop-color="#7c2d12"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b2b23"/>
+      <stop offset="1" stop-color="#060a08"/>
+    </linearGradient>
+    <radialGradient id="beam-fade" gradientUnits="userSpaceOnUse" cx="512" cy="160" r="325.1">
+      <stop offset="0.000" stop-color="#30D158" stop-opacity="0.900"/>
+      <stop offset="0.130" stop-color="#30D158" stop-opacity="0.886"/>
+      <stop offset="0.259" stop-color="#30D158" stop-opacity="0.844"/>
+      <stop offset="0.388" stop-color="#30D158" stop-opacity="0.773"/>
+      <stop offset="0.515" stop-color="#30D158" stop-opacity="0.675"/>
+      <stop offset="0.640" stop-color="#30D158" stop-opacity="0.548"/>
+      <stop offset="0.763" stop-color="#30D158" stop-opacity="0.394"/>
+      <stop offset="0.883" stop-color="#30D158" stop-opacity="0.211"/>
+      <stop offset="1.000" stop-color="#30D158" stop-opacity="0.000"/>
+    </radialGradient>
+    <radialGradient id="halo-fade" gradientUnits="userSpaceOnUse" cx="512" cy="160" r="197.6">
+      <stop offset="0" stop-color="#30D158" stop-opacity="0.5"/>
+      <stop offset="0.45" stop-color="#30D158" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#30D158" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="marker-fill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#52E07C"/>
+      <stop offset="1" stop-color="#30D158"/>
     </linearGradient>
   </defs>
-  <rect width="256" height="256" rx="56" fill="url(#g)"/>
-  <path d="M128 54l40 148-40-32-40 32z" fill="#fff" opacity=".92"/>
-  <circle cx="128" cy="128" r="84" fill="none" stroke="#fff" stroke-width="6" opacity=".28"/>
+
+  <rect width="1024" height="1024" rx="228" fill="url(#bg)"/>
+
+  <g id="minor-ticks" stroke="#76817B" stroke-width="14" stroke-linecap="round">
+    <line x1="758.5" y1="265.5" x2="792.7" y2="231.3"/>
+    <line x1="848.7" y1="421.8" x2="895.5" y2="409.3"/>
+    <line x1="848.7" y1="602.2" x2="895.5" y2="614.7"/>
+    <line x1="758.5" y1="758.5" x2="792.7" y2="792.7"/>
+    <line x1="602.2" y1="848.7" x2="614.7" y2="895.5"/>
+    <line x1="421.8" y1="848.7" x2="409.3" y2="895.5"/>
+    <line x1="265.5" y1="758.5" x2="231.3" y2="792.7"/>
+    <line x1="175.3" y1="602.2" x2="128.5" y2="614.7"/>
+    <line x1="175.3" y1="421.8" x2="128.5" y2="409.3"/>
+    <line x1="265.5" y1="265.5" x2="231.3" y2="231.3"/>
+  </g>
+  <g id="major-ticks" stroke="#F4F7F5" stroke-width="26" stroke-linecap="round">
+    <line x1="668.5" y1="240.9" x2="707.5" y2="173.4"/>
+    <line x1="783.1" y1="355.5" x2="850.6" y2="316.5"/>
+    <line x1="825" y1="512" x2="903" y2="512"/>
+    <line x1="783.1" y1="668.5" x2="850.6" y2="707.5"/>
+    <line x1="668.5" y1="783.1" x2="707.5" y2="850.6"/>
+    <line x1="512" y1="825" x2="512" y2="903"/>
+    <line x1="355.5" y1="783.1" x2="316.5" y2="850.6"/>
+    <line x1="240.9" y1="668.5" x2="173.4" y2="707.5"/>
+    <line x1="199" y1="512" x2="121" y2="512"/>
+    <line x1="240.9" y1="355.5" x2="173.4" y2="316.5"/>
+    <line x1="355.5" y1="240.9" x2="316.5" y2="173.4"/>
+  </g>
+
+  <path d="M195.6,357.7 A352,352 0 0 1 828.4,357.7" fill="none" stroke="url(#beam-fade)" stroke-width="104"/>
+  <circle cx="512" cy="160" r="197.6" fill="url(#halo-fade)"/>
+
+  <path d="M471.4,276.5 L552.6,276.5 L512,341 Z" fill="#30D158" stroke="#30D158" stroke-width="12" stroke-linejoin="round"/>
+
+  <circle cx="512" cy="160" r="78" fill="url(#marker-fill)"/>
+  <circle cx="512" cy="160" r="34.3" fill="#FFFFFF" fill-opacity="0.4"/>
 </svg>
