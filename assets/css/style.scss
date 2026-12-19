@@ -179,7 +179,7 @@ img {
   display: grid;
   grid-template-columns: 40px minmax(0, 1fr) auto 16px;
   align-items: center;
-  gap: 18px;
+  gap: 22px;
   padding: 20px 0;
   text-decoration: none;
   color: var(--heading);
@@ -212,7 +212,7 @@ img {
 }
 
 .project-desc {
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   line-height: 1.4;
   color: var(--muted);
 }
@@ -815,7 +815,7 @@ img {
 
   .project-row {
     grid-template-columns: 36px minmax(0, 1fr) 14px;
-    gap: 12px;
+    gap: 14px;
     padding: 16px 0;
     align-items: start;
   }
@@ -832,10 +832,6 @@ img {
 
   .project-title {
     font-size: 0.95rem;
-  }
-
-  .project-desc {
-    font-size: 0.78rem;
   }
 
   .project-arrow {
