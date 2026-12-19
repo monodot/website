@@ -1,0 +1,27 @@
+# Tom Donohue
+
+> Personal site of Tom Donohue, Staff Field Engineer at Grafana Labs in London. I make small apps and web tools, take photos, and occasionally write about observability and building things.
+
+## Projects
+
+- [Things I've made](https://monodot.co.uk/projects/): All apps, side projects and browser-based tools.
+- [WalkThere](https://monodot.co.uk/projects/walkthere/): iPhone and Apple Watch app that guides you to a destination by distance and bearing instead of turn-by-turn directions.
+- [Basic Countdown Timer](https://apps.apple.com/gb/app/basic-countdown-timer/id6692619076): iOS timer app that counts down to a set time.
+- [Nice Move](https://apps.apple.com/gb/app/nice-move-quick-workouts/id6748263452): Quick callisthenics and bodyweight workouts with an Apple Watch companion.
+- [Apoll](https://apoll.app): Simple audience Q&A app.
+- [Pension Calculator](https://monodot.co.uk/projects/pension-calculator/): Private, browser-only pension calculator.
+- [Live Curtain](https://livecurtain.com): Full-screen countdown curtain for calls and workshops.
+- [Manikure](https://manikure.tomd.xyz): Kubernetes manifest editor for the browser.
+
+## Writing
+
+- [Writing archive](https://monodot.co.uk/writing/): Longer posts and short notes, newest first.
+- [Notes](https://monodot.co.uk/notes/): Short notes and links.
+- [RSS feed](https://monodot.co.uk/feed.xml): Posts feed.
+- [Notes RSS feed](https://monodot.co.uk/notes/feed.xml): Notes feed.
+
+## About
+
+- [About](https://monodot.co.uk/about/): Bio, contact details and links.
+- [Now](https://monodot.co.uk/now/): What I'm doing now.
+- [Photos](https://monodot.co.uk/photos/): Favourite photos.
