@@ -15,9 +15,7 @@ projects:
     link_text: View on the App Store
   - title: Nice Move
     section: iOS Apps
-    icon: /assets/img/icons/nice-move.svg
     summary: Quick callisthenics workouts for outdoors.
-    featured: true
     description: An app for you if you've got access to an outdoor gym or bars
       nearby and you just want to move around, in a quick workout, based around
       callisthenics or bodyweight exercises. Syncs a predefined workout to an
@@ -46,9 +44,7 @@ projects:
     link_text: Open Apoll
   - title: Pension Calculator
     section: Web Tools
-    icon: /assets/img/icons/pension-calculator.svg
     summary: Private, browser-only pension calculator.
-    featured: true
     description: "This is a private, web-based pension calculator (in £). It was
       built to answer the questions I wanted to know, like: how much money do I
       need to retire? What age can I retire at? What income could a pension pot
@@ -67,7 +63,6 @@ projects:
     link_text: Open Live Curtain
   - title: Manikure
     section: Web Tools
-    icon: /assets/img/icons/manikure.svg
     summary: Manifest editor for Kubernetes objects, in your browser.
     description: "Manifest editor for Kubernetes objects, in your browser. Ideal for
       beginners who are just learning Kubernetes. You can create Services,
@@ -79,7 +74,6 @@ projects:
     extra_url: https://github.com/monodot/manikure
   - title: Capital Gains Tax calculator
     section: Web Tools
-    icon: /assets/img/icons/cgt-calculator.svg
     summary: Estimate Capital Gains Tax on investments outside an ISA.
     description: "A calculator created with Claude to estimate Capital Gains Tax
       due on investments that are outside an ISA (e.g. an investment account).
@@ -88,7 +82,6 @@ projects:
     link_text: Open the CGT Calculator
   - title: Income Tax Calculator
     section: Web Tools
-    icon: /assets/img/icons/income-tax-calculator.svg
     summary: UK income tax, NI and student loan calculator.
     description: "A calculator for UK income tax, National Insurance and student
       loan repayments on a salary, for the 2026/27 tax year. Shows the effect of
@@ -97,7 +90,6 @@ projects:
     link_text: Open the Income Tax Calculator
   - title: Collage Maker
     section: Web Tools
-    icon: /assets/img/icons/collage-maker.svg
     summary: Make halftone and dithered collages in your browser.
     description: "This is the tool I use to create some of the images on this site.
       Paste an image, add shapes, tweak grain and then export with compression.
@@ -106,7 +98,6 @@ projects:
     link_text: Open Collage Maker
   - title: Data Rate Converter
     section: Web Tools
-    icon: /assets/img/icons/data-rate-converter.svg
     summary: Convert data transfer rates per second to per day or month.
     description: "Convert a data transfer rate per second (e.g. MB/s) into how much
       that adds up to per day or per month, or work backwards from a monthly
@@ -124,7 +115,6 @@ projects:
     link_text: Open Caption Studio
   - title: Statement Data Extractor
     section: Web Tools
-    icon: /assets/img/icons/statement-extractor.svg
     summary: Turn bank statement PDFs into a list of transactions.
     description: "Turn bank or credit card statement PDFs into a list of
       transactions you can download as CSV or paste into a spreadsheet. Checks
