@@ -7,7 +7,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     # These permissions are needed to interact with GitHub's OIDC Token endpoint.
     permissions:
@@ -41,7 +41,7 @@ jobs:
           aws s3 cp _site.tgz s3://monodot-dists/monodot-co-uk-latest.tgz
 
   rollout:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: build
 
     steps:
