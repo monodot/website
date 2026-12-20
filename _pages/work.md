@@ -2,18 +2,20 @@
 title: Work
 layout: work
 eyebrow: Staff Field Engineer at Grafana Labs
-lede: I help engineering teams get to grips with observability — and I bring that same craft to building and shipping small, useful products.
-description: Tom Donohue is a Staff Field Engineer at Grafana Labs in London, working on observability, OpenTelemetry, Loki and reliability testing.
+lede: I help people adopt technology, from evaluating and kicking the tyres, to getting it up and running, and teaching people how to use it well. I like digging deep into how things work, and I like building things - whether that's demos in my day job, or apps in my spare time.
+description: Tom Donohue is a Staff Field Engineer at Grafana Labs in London, working on observability, OpenTelemetry, logs and reliability testing.
 ---
 
-## What I do
+## What I'm doing right now
 
-I'm a Staff Field Engineer at [Grafana Labs](https://grafana.com), based in London. I work with engineering teams to adopt observability using [Loki](https://grafana.com/oss/loki/), [OpenTelemetry](https://opentelemetry.io/), and the rest of the LGTM open-source stack — from hands-on technical help to workshops and writing.
+I'm currently a Staff Field Engineer at [Grafana Labs](https://grafana.com), based in London. I work alongside our solutions engineers and R&D folks on the deeper technical side of customer opportunities: discovery, proofs-of-concept, demo environments, workshops, training and architecture questions around observability in Grafana Cloud.
+
+My areas of interest are around [logs](https://grafana.com/oss/loki/) and [OpenTelemetry](https://opentelemetry.io/).
 
 ## Experience
 
 **Staff Field Engineer** — Grafana Labs, London  
-Helping engineering teams get to grips with observability: Loki, OpenTelemetry, and the wider LGTM stack.
+Specialist technical pre-sales, focused on observability evaluations: POCs, demo environments, workshops, and architecture/integration work. Working between our fantastic solutions engineers, account teams and software engineers.
 
 <!-- Add earlier roles here when ready. -->
 
@@ -22,7 +24,6 @@ Helping engineering teams get to grips with observability: Loki, OpenTelemetry, 
 - Observability and distributed tracing: OpenTelemetry, Loki, Grafana
 - Reliability testing and workshops: k6
 - Technical enablement and customer/field engineering
-- Product engineering: iOS apps, watchOS, small browser-based tools
 
 ## Talks &amp; workshops
 
@@ -43,4 +44,3 @@ I'm always happy to talk about observability, developer tools, or building small
 - [GitHub](https://github.com/monodot)
 - [YouTube](https://www.youtube.com/@tomdxyz)
 
-Happy to send a full CV on request.
