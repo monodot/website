@@ -8,8 +8,9 @@ layout: default
 </section>
 
 <section class="container section">
-  {% assign photos = site.photos | sort: "date" | reverse %}
-  {% if photos.size > 0 %}
+  {% assign photos = site.photos %}
+  {% if photos %}{% assign photos = photos | sort: "date" | reverse %}{% endif %}
+  {% if photos and photos.size > 0 %}
     {% include photo-grid.html photos=photos %}
   {% else %}
     <p class="empty-note">No photos yet — check back soon.</p>
