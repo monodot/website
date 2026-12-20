@@ -4,7 +4,6 @@
     <a href="{{ photo.url | relative_url }}">
       <img src="{{ photo.image | relative_url }}" alt="{{ photo.alt | default: photo.title | default: '' | escape }}" loading="lazy">
     </a>
-    {% if photo.title %}<figcaption>{{ photo.title }}</figcaption>{% endif %}
   </figure>
   {% endfor %}
 </div>
