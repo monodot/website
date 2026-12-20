@@ -7,8 +7,8 @@
 {% if site.stats_api.endpoint %}
 <div class="site-stats" data-stats-endpoint="{{ site.stats_api.endpoint | escape }}" aria-live="polite">
   <span class="site-stats-text"></span>
-  <svg class="site-stats-sparkline" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-    <polyline points=""></polyline>
+  <svg class="site-stats-sparkline" width="72" height="18" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <polyline points="" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></polyline>
   </svg>
 </div>
 <script>
