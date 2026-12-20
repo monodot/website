@@ -7,7 +7,7 @@ layout: default
     {{ content }}
   </section>
 
-  <section class="container">
+  <section class="container section">
     {% assign photos = site.data.photos.photos %}
     {% if photos and photos.size > 0 %}
       {% include photo-grid.html photos=photos %}
