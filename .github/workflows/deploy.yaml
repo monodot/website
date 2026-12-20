@@ -1,0 +1,66 @@
+name: Build and Deploy
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    # These permissions are needed to interact with GitHub's OIDC Token endpoint.
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: ruby/setup-ruby@3ff19f5e2baf30647122352b96108b1fbe250c64 # v1.299.0
+        with:
+          bundler-cache: true
+
+      - name: Install dependencies
+        run: bundle install
+
+      - name: Build site
+        run: bundle exec jekyll build
+
+      - name: Create site tarball
+        run: tar czf _site.tgz -C _site/ .
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
+        with:
+          aws-region: ${{ vars.AWS_DEFAULT_REGION }}
+          role-to-assume: arn:aws:iam::${{ vars.AWS_ACCOUNT_ID }}:role/${{ vars.AWS_DEPLOY_ROLE }}
+
+      - name: Upload site tarball to S3
+        run: |
+          aws s3 cp _site.tgz s3://monodot-dists/monodot-co-uk-latest.tgz
+
+  rollout:
+    runs-on: ubuntu-latest
+    needs: build
+
+    steps:
+      # This requires a new OAuth 'trust credential' to be created in Tailscale.
+      # Scopes: Auth Keys (read/write) - then select 'tag:ci'
+      - name: Tailscale authenticate
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci  # comma-separated list of the tags applied to the ephemeral nodes that the GitHub Action creates
+          ping: vinson
+
+      # Uses tailscale ssh - no need for SSH keys
+      - name: Restart website
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keyscan vinson >> ~/.ssh/known_hosts
+          ssh root@vinson "
+            k3s kubectl -n monodot-prod rollout restart deploy/monodot-website
+            k3s kubectl -n monodot-prod wait --for=condition=available deploy/monodot-website --timeout=60s
+          "
