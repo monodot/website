@@ -21,6 +21,16 @@ collections:
     output: true
     permalink: /photos/:title/
 
+# Grafana Faro — Frontend Observability (RUM).
+# Create a "Frontend App" in Grafana Cloud (Observability > Frontend App), then
+# copy the collector endpoint and API key from the instrumentation snippet.
+faro:
+  enabled: true
+  endpoint: "https://faro-collector-prod-eu-west-0.grafana.net/collect/86f3d8f4d3f7664d97885d1f4c8ab769"
+  app_name: "monodot.co.uk"
+  app_version: "1.0.0" # bump when you want to correlate errors with deploys
+  app_environment: "production"
+
 github_username:    monodot
 
 social:

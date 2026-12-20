@@ -1,0 +1,46 @@
+{% comment %}
+  Grafana Faro — Real User Monitoring for the site (Faro Web SDK v2, same
+  shape as the official Grafana Cloud instrumentation snippet). The app and
+  its collector endpoint are provisioned by Terraform in the
+  monodot/infrastructure repo (terraform/grafana-mndt); the endpoint embeds
+  the app's identity, so there is no separate API key.
+
+  Only loads when the config has a real endpoint, and only reports from the
+  production domains (so `jekyll serve` locally doesn't pollute data).
+{% endcomment %}
+{% if site.faro.enabled and site.faro.endpoint and site.faro.endpoint != "PASTE_FARO_COLLECTOR_ENDPOINT" %}
+<script>
+  (function () {
+    var allowedHosts = ["monodot.co.uk", "www.monodot.co.uk"];
+    if (allowedHosts.indexOf(window.location.hostname) === -1) return;
+
+    var webSdkScript = document.createElement("script");
+    webSdkScript.src =
+      "https://unpkg.com/@grafana/faro-web-sdk@2/dist/bundle/faro-web-sdk.iife.js";
+
+    webSdkScript.onload = function () {
+      window.GrafanaFaroWebSdk.initializeFaro({
+        url: "{{ site.faro.endpoint }}",
+        app: {
+          name: "{{ site.faro.app_name }}",
+          version: "{{ site.faro.app_version }}",
+          environment: "{{ site.faro.app_environment }}"
+        }
+      });
+
+      // Web Tracing is added after the Web-SDK is loaded and initialized.
+      var webTracingScript = document.createElement("script");
+      webTracingScript.src =
+        "https://unpkg.com/@grafana/faro-web-tracing@2/dist/bundle/faro-web-tracing.iife.js";
+      webTracingScript.onload = function () {
+        window.GrafanaFaroWebSdk.faro.instrumentations.add(
+          new window.GrafanaFaroWebTracing.TracingInstrumentation()
+        );
+      };
+      document.head.appendChild(webTracingScript);
+    };
+
+    document.head.appendChild(webSdkScript);
+  })();
+</script>
+{% endif %}
