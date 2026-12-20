@@ -45,8 +45,8 @@ layout: default
 </section>
 {% endif %}
 
-{% assign photos = site.data.photos.photos %}
-{% if photos and photos.size > 0 %}
+{% assign photos = site.photos | sort: "date" | reverse %}
+{% if photos.size > 0 %}
 <section id="photos" class="container section">
   <header class="section-header">
     <h2>Photos</h2>

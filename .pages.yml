@@ -76,18 +76,17 @@ content:
           - { name: extra_url, label: Extra link URL, type: string }
   - name: photos
     label: Photos
-    type: file
-    path: _data/photos.yml
+    type: collection
+    path: '_photos'
+    view:
+      fields: [ title, date ]
+      sort: [ date, title ]
     fields:
-      - name: photos
-        label: Photos
-        type: object
-        list: true
-        fields:
-          - { name: src, label: Image path, type: string, required: true }
-          - { name: alt, label: Alt text, type: string }
-          - { name: caption, label: Caption, type: string }
-          - { name: date, label: Date, type: date }
+      - { name: title, label: Title, type: string, required: true }
+      - { name: date, label: Date, type: date, required: true }
+      - { name: image, label: Image path, type: string, required: true, description: "Path under /assets/img/" }
+      - { name: alt, label: Alt text, type: string }
+      - { name: body, label: Prose, type: rich-text }
   - name: config
     label: Site configuration
     path: _config.yml

@@ -17,6 +17,9 @@ collections:
   notes:
     output: true
     permalink: /notes/:title/
+  photos:
+    output: true
+    permalink: /photos/:title/
 
 github_username:    monodot
 
@@ -53,6 +56,11 @@ defaults:
       type: "notes"
     values:
       layout: "note"
+  - scope:
+      path: ""
+      type: "photos"
+    values:
+      layout: "photo"
 
 # If you want to link only specific pages in your header, uncomment
 # this and add the path to the pages in order as they should show up

@@ -352,6 +352,44 @@ img {
   color: var(--muted);
 }
 
+/* Photos page: photo on the left, prose and date on the right */
+
+.photo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+}
+
+.photo-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  align-items: start;
+  gap: 40px;
+}
+
+.photo-entry-image {
+  margin: 0;
+}
+
+.photo-entry-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+
+.photo-entry-text .prose {
+  font-size: 1.05rem;
+  line-height: 1.75;
+}
+
+.photo-entry-date {
+  margin: 18px 0 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
 /* Articles: notes and posts */
 
 .entry {
@@ -866,6 +904,15 @@ img {
 
   .photo-grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .photo-entry {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .photo-list {
+    gap: 40px;
   }
 
   .feed-item {

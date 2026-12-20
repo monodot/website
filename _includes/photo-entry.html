@@ -1,0 +1,22 @@
+{% assign body = include.photo.content | strip %}
+<article class="photo-entry">
+  <figure class="photo-entry-image">
+    {% if include.link == false %}
+      <img src="{{ include.photo.image | relative_url }}" alt="{{ include.photo.alt | default: include.photo.title | default: 'Photo' | escape }}" loading="lazy">
+    {% else %}
+      <a href="{{ include.photo.url | relative_url }}">
+        <img src="{{ include.photo.image | relative_url }}" alt="{{ include.photo.alt | default: include.photo.title | default: 'Photo' | escape }}" loading="lazy">
+      </a>
+    {% endif %}
+  </figure>
+  <div class="photo-entry-text">
+    {% if body != "" %}
+    <div class="prose">{{ include.photo.content }}</div>
+    {% endif %}
+    {% if include.photo.date %}
+    <p class="photo-entry-date">
+      <time datetime="{{ include.photo.date | date_to_xmlschema }}">{{ include.photo.date | date: "%-d %B %Y" }}</time>
+    </p>
+    {% endif %}
+  </div>
+</article>

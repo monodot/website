@@ -2,17 +2,20 @@
 layout: default
 ---
 
-  <section class="container narrow intro">
-    <h1>{{ page.title }}</h1>
-    {{ content }}
-  </section>
+<section class="container narrow intro">
+  <h1>{{ page.title }}</h1>
+  {{ content }}
+</section>
 
-  <section class="container section">
-    {% assign photos = site.data.photos.photos %}
-    {% if photos and photos.size > 0 %}
-      {% include photo-grid.html photos=photos %}
-    {% else %}
-      <p class="empty-note">No photos yet — check back soon.</p>
-    {% endif %}
-  </section>
-
+<section class="container section">
+  {% assign photos = site.photos | sort: "date" | reverse %}
+  {% if photos.size > 0 %}
+  <div class="photo-list">
+    {% for photo in photos %}
+      {% include photo-entry.html photo=photo %}
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty-note">No photos yet — check back soon.</p>
+  {% endif %}
+</section>
