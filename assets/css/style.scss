@@ -129,6 +129,10 @@ img {
   color: var(--text);
 }
 
+.intro p + p {
+  margin-top: 14px;
+}
+
 /* Sections */
 
 .section {
