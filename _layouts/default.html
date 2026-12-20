@@ -29,6 +29,7 @@
     </main>
 
     <footer class="site-footer container narrow">
+      {% if page.layout == "home" %}{% include stats.html %}{% endif %}
       <p>
         <a href="mailto:{{ site.email }}">Email</a>
         <a href="https://github.com/{{ site.github_username }}">GitHub</a>

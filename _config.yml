@@ -31,6 +31,10 @@ faro:
   app_version: "1.0.0" # bump when you want to correlate errors with deploys
   app_environment: "production"
 
+# Homepage traffic stats (monodot/monodot-api).
+stats_api:
+  endpoint: "https://api.monodot.co.uk/stats"
+
 github_username:    monodot
 
 social:

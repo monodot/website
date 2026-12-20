@@ -1,0 +1,101 @@
+{% comment %}
+  Homepage traffic stats, fetched asynchronously from the monodot-api service
+  (https://api.monodot.co.uk/stats). The container always reserves space so
+  the footer doesn't shift; if the API is slow or unavailable it stays empty
+  and invisible. No chart library, just a tiny inline SVG sparkline.
+{% endcomment %}
+{% if site.stats_api.endpoint %}
+<div class="site-stats" data-stats-endpoint="{{ site.stats_api.endpoint | escape }}" aria-live="polite">
+  <span class="site-stats-text"></span>
+  <svg class="site-stats-sparkline" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <polyline points=""></polyline>
+  </svg>
+</div>
+<script>
+  (function () {
+    var el = document.querySelector(".site-stats[data-stats-endpoint]");
+    if (!el) return;
+    var endpoint = el.getAttribute("data-stats-endpoint");
+    if (!endpoint) return;
+
+    function formatNumber(n) {
+      var value = Number(n);
+      if (!isFinite(value)) return "0";
+      try {
+        return value.toLocaleString("en-GB");
+      } catch (e) {
+        return String(value);
+      }
+    }
+
+    function buildSparkline(daily) {
+      if (!Array.isArray(daily) || daily.length < 2) return "";
+      var values = daily.map(function (day) {
+        var v = Number(day && day.page_views);
+        return isFinite(v) && v > 0 ? v : 0;
+      });
+      var max = Math.max.apply(null, values);
+      var min = Math.min.apply(null, values);
+      var range = max - min;
+      var width = 100;
+      var height = 24;
+      var pad = 2;
+      return values
+        .map(function (v, i) {
+          var x = (i / (values.length - 1)) * width;
+          var y = range === 0 ? height / 2 : pad + (1 - (v - min) / range) * (height - pad * 2);
+          return x.toFixed(1) + "," + y.toFixed(1);
+        })
+        .join(" ");
+    }
+
+    function render(data) {
+      if (!data || typeof data.page_views !== "number") return;
+      var days = Number(data.window_days) || (Array.isArray(data.daily) ? data.daily.length : 30);
+      var text =
+        formatNumber(data.page_views) +
+        (data.page_views === 1 ? " page view" : " page views");
+      if (typeof data.sessions === "number") {
+        text += " · " + formatNumber(data.sessions) + (data.sessions === 1 ? " session" : " sessions");
+      }
+      text += " in the last " + days + " days";
+      el.querySelector(".site-stats-text").textContent = text;
+
+      var points = buildSparkline(data.daily);
+      var svg = el.querySelector(".site-stats-sparkline");
+      if (points && svg) {
+        svg.querySelector("polyline").setAttribute("points", points);
+      } else if (svg) {
+        svg.setAttribute("hidden", "");
+      }
+      if (data.updated_at) {
+        el.setAttribute("title", "Updated " + data.updated_at);
+      }
+      el.classList.add("is-visible");
+    }
+
+    function load() {
+      if (typeof window.fetch !== "function") return;
+      fetch(endpoint, {
+        mode: "cors",
+        credentials: "omit",
+        headers: { Accept: "application/json" }
+      })
+        .then(function (response) {
+          if (!response.ok) throw new Error("stats unavailable");
+          return response.json();
+        })
+        .then(render)
+        .catch(function () {
+          // Leave the reserved-but-invisible element empty.
+        });
+    }
+
+    if (document.readyState === "complete") {
+      load();
+    } else {
+      window.addEventListener("load", load, { once: true });
+    }
+  })();
+</script>
+{% endif %}

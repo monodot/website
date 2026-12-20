@@ -801,6 +801,48 @@ img {
   color: var(--muted);
 }
 
+/* Homepage stats */
+
+.site-stats {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 22px;
+  margin-bottom: 12px;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--muted);
+  visibility: hidden;
+}
+
+.site-stats.is-visible {
+  visibility: visible;
+}
+
+.site-stats-text {
+  min-width: 0;
+}
+
+.site-stats-sparkline {
+  flex: none;
+  width: 72px;
+  height: 18px;
+  overflow: visible;
+}
+
+.site-stats-sparkline[hidden] {
+  display: none;
+}
+
+.site-stats-sparkline polyline {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
 /* Footer */
 
 .site-footer {
