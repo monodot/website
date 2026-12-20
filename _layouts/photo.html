@@ -2,7 +2,7 @@
 layout: default
 ---
 
-<div class="container narrow">
+<div class="container">
   <article class="entry">
     <header class="entry-header">
       <p class="entry-meta">
@@ -12,7 +12,7 @@ layout: default
     </header>
 
     {% assign body = content | strip %}
-    <article class="photo-entry">
+    <div class="photo-entry">
       <figure class="photo-entry-image">
         <img src="{{ page.image | relative_url }}" alt="{{ page.alt | default: page.title | default: 'Photo' | escape }}">
       </figure>
@@ -26,7 +26,7 @@ layout: default
         </p>
         {% endif %}
       </div>
-    </article>
+    </div>
 
     <footer class="entry-footer">
       <a href="{{ '/photos/' | relative_url }}">&larr; All photos</a>
