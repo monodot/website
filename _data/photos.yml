@@ -1,9 +1,4 @@
-# Favourite photos shown on the homepage and /photos/.
-# Add entries like this:
-#
-# photos:
-#   - src: /assets/img/photos/porto-steps.jpg
-#     alt: Winding steps down to the river in Porto
-#     caption: Porto, August 2026
-#     date: 2026-08-14
-photos: []
+photos:
+  - src: /assets/img/arenal.jpeg
+    alt: Arenal
+    date: 2026-12-19
