@@ -367,6 +367,15 @@ img {
   gap: 40px;
 }
 
+/* On a photo detail page, keep the header/footer at the normal prose width
+   while the photo + prose row uses the wider container. */
+.photo-page .entry-header,
+.photo-page .entry-footer {
+  max-width: calc(var(--narrow) - 48px);
+  margin-left: auto;
+  margin-right: auto;
+}
+
 .photo-entry-image {
   margin: 0;
 }
