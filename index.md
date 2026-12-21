@@ -1,7 +1,7 @@
 ---
 layout: home
 title: Tom Donohue
-hero_title: Hello, you.
+hero_title: Hello 🌞
 description: Tom Donohue is a Staff Field Engineer at Grafana Labs in London. He builds apps and tools, takes photos, and writes about observability and the things he's making.
 ---
 
