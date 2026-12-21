@@ -42,6 +42,14 @@ projects:
     description: A simple audience Q&A app. A boring app, done well. Free.
     url: https://apoll.app
     link_text: Open Apoll
+  - title: WTF London
+    section: Web Apps
+    summary: Three random suggestions for things to do in London, pick one.
+    description: "WTF London gives you three suggestions for things to do in London
+      and lets you pick one. Simple, minimal, and full of ideas contributed by
+      other people."
+    url: https://wtflondon.monodot.co.uk
+    link_text: Open WTF London
   - title: Pension Calculator
     section: Web Tools
     summary: Private, browser-only pension calculator.
