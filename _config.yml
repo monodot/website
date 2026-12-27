@@ -106,3 +106,4 @@ jekyll_tidy:
   exclude:
     - '**/*.scss'
     - '**/*.js'
+    - 'projects/*/index.html'
