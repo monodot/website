@@ -4,15 +4,24 @@ layout: default
 
   <section class="container hero">
     <div class="hero-copy">
+      {% if page.app_icon %}<img class="app-icon" src="{{ page.app_icon | relative_url }}" alt="" width="72" height="72">{% endif %}
       {% if page.eyebrow %}<p class="eyebrow">{{ page.eyebrow }}</p>{% endif %}
       <h1>{{ page.title }}</h1>
       {% if page.lede %}<p class="hero-lede">{{ page.lede }}</p>{% endif %}
+      {% if page.pills and page.pills.size > 0 %}
+      <ul class="pills">
+        {% for pill in page.pills %}
+        <li class="pill">{{ pill }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
       {% if page.store_url %}
       <p class="hero-cta">
         <a class="button" href="{{ page.store_url }}">
           Download on the App Store <span aria-hidden="true">&#8599;</span>
         </a>
       </p>
+      {% if page.store_note %}<p class="store-note">{{ page.store_note }}</p>{% endif %}
       {% endif %}
     </div>
 

@@ -4,8 +4,14 @@ layout: app
 permalink: /projects/walkthere/
 description: WalkThere is an iPhone and Apple Watch app that guides you to a destination by distance and bearing, so you can walk without turn-by-turn directions and look around you.
 eyebrow: A walking compass, for iPhone & Apple Watch
-lede: Discover your city on foot, without messy turn-by-turn directions.
+lede: A compass for people who like to find their own way there, and don't need to be told when to turn left.
+pills:
+  - Free on iPhone
+  - Optional Watch upgrade
+  - No subscription
 store_url: https://apps.apple.com/gb/app/walkthere/id6758466851
+store_note: Not currently available in the EU (while I figure out the Digital Services Act)
+app_icon: /assets/img/icons/walkthere.svg
 phone_image: /assets/img/walkthere-phone.webp
 phone_alt: WalkThere app showing a walking direction dial and 1.1 miles to The Regent's Park
 watch_image: /assets/img/walkthere-watch.webp
