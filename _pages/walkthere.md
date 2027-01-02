@@ -3,12 +3,10 @@ title: WalkThere
 layout: app
 permalink: /projects/walkthere/
 description: WalkThere is an iPhone and Apple Watch app that guides you to a destination by distance and bearing, so you can walk without turn-by-turn directions and look around you.
-eyebrow: A walking compass, for iPhone & Apple Watch
 lede: A compass for people who like to find their own way there, and don't need to be told when to turn left.
 pills:
   - Free on iPhone
   - Optional Watch upgrade
-  - No subscription
 store_url: https://apps.apple.com/gb/app/walkthere/id6758466851
 store_note: Not currently available in the EU (while I figure out the Digital Services Act)
 app_icon: /assets/img/icons/walkthere.svg
@@ -19,12 +17,12 @@ watch_alt: WalkThere Apple Watch app showing a direction dial, 342 metres and an
 application_category: NavigationApplication
 operating_system: iOS, watchOS
 steps:
-  - title: Set your destination
-    text: Pick the place you want to walk to, like a cafe, or that new bookshop you want to hit.
+  - title: Choose a destination
+    text: Pick the place you want to walk to - like a cafe, or that new bookshop you've been meaning to visit.
   - title: Hit the Go button
-    text: WalkThere works out the distance and bearing to your destination.
-  - title: Walk and look around you
-    text: Follow the direction on your iPhone or Apple Watch, and enjoy the walk.
+    text: WalkThere figures out the distance and bearing (direction) to your destination.
+  - title: Just walk
+    text: Follow the direction arrow on your iPhone or Apple Watch, and enjoy the walk.
 features:
   - title: Navigate by distance and bearing, not orders
     text: Cut the distracting instructions and street names. You just need the direction, and how far you have to go.
