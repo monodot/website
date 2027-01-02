@@ -18,7 +18,7 @@ layout: default
       {% if page.store_url %}
       <p class="hero-cta">
         <a class="button" href="{{ page.store_url }}">
-          Download on the App Store <span aria-hidden="true">&#8599;</span>
+          {{ page.cta_label | default: 'Download on the App Store' }} <span aria-hidden="true">&#8599;</span>
         </a>
       </p>
       {% if page.store_note %}<p class="store-note">{{ page.store_note }}</p>{% endif %}
@@ -40,6 +40,18 @@ layout: default
     </div>
     {% endif %}
   </section>
+
+  {% if page.personal_note %}
+  <section class="container narrow section" aria-label="A note from {{ site.author }}">
+    <div class="personal-note">
+      <img class="personal-note-photo" src="{{ site.avatar | relative_url }}" alt="{{ site.author }}" width="96" height="96">
+      <div class="personal-note-text">
+        {{ page.personal_note | markdownify }}
+        <p class="personal-note-signature">{{ site.author | split: ' ' | first }}</p>
+      </div>
+    </div>
+  </section>
+  {% endif %}
 
   {% if page.steps and page.steps.size > 0 %}
   <section class="container section" aria-labelledby="how-it-works">
@@ -81,11 +93,24 @@ layout: default
     </header>
     <div class="faq">
       {% for item in page.faq %}
-      <article class="faq-item">
-        <h3>{{ item.q }}</h3>
+      <details class="faq-item">
+        <summary><h3>{{ item.q }}</h3></summary>
         <p>{{ item.a }}</p>
-      </article>
+      </details>
       {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if page.store_url %}
+  <section class="container narrow section" aria-labelledby="get-app">
+    <div class="closing-cta">
+      {% if page.app_icon %}<img class="app-icon" src="{{ page.app_icon | relative_url }}" alt="" width="72" height="72">{% endif %}
+      <h2 id="get-app">{% if page.cta_title %}{{ page.cta_title }}{% else %}Get {{ page.title }}{% endif %}</h2>
+      <a class="button" href="{{ page.store_url }}">
+        {{ page.cta_label | default: 'Download on the App Store' }} <span aria-hidden="true">&#8599;</span>
+      </a>
+      {% if page.store_note %}<p class="store-note">{{ page.store_note }}</p>{% endif %}
     </div>
   </section>
   {% endif %}

@@ -756,6 +756,31 @@ img {
   background: #3a3a3c;
 }
 
+.personal-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 28px;
+}
+
+.personal-note-photo {
+  flex: none;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.personal-note-text p {
+  margin: 0 0 14px;
+  font-size: 1.05rem;
+}
+
+.personal-note-text .personal-note-signature {
+  margin: 0;
+  font-weight: 700;
+  color: var(--heading);
+}
+
 .steps {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -814,11 +839,20 @@ img {
   border-bottom: none;
 }
 
+.faq-item summary {
+  cursor: pointer;
+  color: var(--heading);
+}
+
+.faq-item[open] summary {
+  margin-bottom: 6px;
+}
+
 .faq-item h3 {
-  margin: 0 0 6px;
+  display: inline;
+  margin: 0;
   font-size: 1.08rem;
   line-height: 1.35;
-  color: var(--heading);
 }
 
 .faq-item p {
@@ -829,6 +863,25 @@ img {
 
 .faq-item a {
   color: var(--text);
+}
+
+.closing-cta {
+  padding: 40px 24px;
+  border-radius: 16px;
+  background: var(--card-surface);
+  text-align: center;
+}
+
+.closing-cta .app-icon {
+  margin: 0 auto 16px;
+}
+
+.closing-cta h2 {
+  margin: 0 0 20px;
+  font-size: 1.55rem;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  color: var(--heading);
 }
 
 .more-projects p {
@@ -936,6 +989,16 @@ img {
 }
 
 @media (max-width: 560px) {
+  .personal-note {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .personal-note-photo {
+    width: 72px;
+    height: 72px;
+  }
+
   .site-header {
     flex-direction: column;
     align-items: flex-start;
