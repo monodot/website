@@ -69,11 +69,8 @@ content:
           - { name: summary, label: Summary, type: string, description: "Short one-line description shown in project rows." }
           - { name: featured, label: Featured on homepage, type: boolean }
           - { name: description, label: Description, type: text }
-          - { name: url, label: Link URL, type: string, description: "App Store URL, or the page URL for web tools (e.g. /projects/pension-calculator/)." }
-          - { name: landing_url, label: Landing page URL, type: string, description: "Optional. If set, this is linked from the project list instead of url." }
-          - { name: link_text, label: Link text, type: string, description: "e.g. View on the App Store" }
-          - { name: extra_label, label: Extra link label, type: string, description: "Optional secondary link, e.g. a YouTube video." }
-          - { name: extra_url, label: Extra link URL, type: string }
+          - { name: url, label: Link URL, type: string, description: "Where the project row links to, e.g. an App Store URL or /projects/pension-calculator/. Not needed if there is a landing page URL." }
+          - { name: landing_url, label: Landing page URL, type: string, description: "Optional. For apps with their own page on this site. Used instead of the link URL." }
   - name: photos
     label: Photos
     type: collection
