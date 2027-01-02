@@ -3,12 +3,10 @@ title: Bankerchief
 layout: app
 permalink: /projects/bankerchief/
 description: Bankerchief is an iPhone app for tracking income and spending, using statement files you download from your bank yourself. It suits people who like keeping their own data in files and folders.
-eyebrow: A spending tracker for iPhone. Coming soon to the App Store
 lede: An income and spending tracker for nerds who like their finances as a folder of CSV files.
 pills:
   - Free
-  - No bank login
-  - Works offline
+  - iPhone
 # Add store_url here once the app is live, which brings back the download button
 app_icon: /assets/img/icons/bankerchief.webp
 phone_image: /assets/img/bankerchief-phone.webp
